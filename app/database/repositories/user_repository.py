@@ -78,3 +78,10 @@ class UserRepository:
         for user in users:
             user.reported_as_new = True
         await self.session.flush()
+
+    async def list_telegram_ids(self) -> list[int]:
+        """telegram_id всех пользователей - получатели рассылки /broadcast."""
+        result = await self.session.execute(
+            select(User.telegram_id).order_by(User.created_at, User.id)
+        )
+        return list(result.scalars().all())

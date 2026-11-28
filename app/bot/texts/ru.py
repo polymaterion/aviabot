@@ -203,3 +203,37 @@ USERS_LIST_HEADER = "👥 Всего пользователей: {count}"
 NEW_USERS_LIST_HEADER = "🆕 Новых пользователей: {count}"
 NO_NEW_USERS = "🆕 Новых пользователей нет."
 USER_LINE = "{index}. {display_name} — id: {telegram_id}"
+
+# --- Рассылка (/broadcast) ---
+
+BROADCAST_ASK_CONTENT = (
+    "📣 <b>Рассылка</b>\n\n"
+    "Пришлите сообщение, которое получат все пользователи бота. "
+    "Подойдёт текст, фото или видео с подписью - оформление сохранится."
+)
+BROADCAST_ASK_BUTTONS = (
+    "Добавьте кнопки-ссылки: по одной на строку в формате\n"
+    "<code>Текст кнопки - https://example.com</code>\n\n"
+    "Максимум {max_buttons} кнопок. Если кнопки не нужны, нажмите «Без кнопок»."
+)
+BROADCAST_BAD_BUTTONS = "⚠️ {error}\n\nИсправьте и отправьте кнопки ещё раз."
+BROADCAST_PREVIEW_FAILED = (
+    "⚠️ Не удалось показать предпросмотр: {error}\nРассылка отменена."
+)
+BROADCAST_CONFIRM = "Так сообщение увидят пользователи. Получателей: {count}. Отправить?"
+BROADCAST_NO_RECIPIENTS = "В базе нет пользователей - рассылать некому."
+BROADCAST_STARTED = "🚀 Рассылка запущена ({count} получателей). Пришлю отчёт, когда закончу."
+BROADCAST_ALREADY_RUNNING = "Другая рассылка ещё выполняется. Дождитесь отчёта."
+BROADCAST_CANCELLED = "Рассылка отменена."
+BROADCAST_NOTHING_TO_CANCEL = "Нет активной рассылки для отмены."
+BROADCAST_EXPIRED = "Черновик рассылки устарел - начните заново командой /broadcast."
+BROADCAST_REPORT = (
+    "✅ Рассылка завершена\n"
+    "Всего: {total}\n"
+    "Доставлено: {sent}\n"
+    "Заблокировали бота: {blocked}\n"
+    "Ошибок: {failed}"
+)
+BTN_BROADCAST_NO_BUTTONS = "Без кнопок"
+BTN_BROADCAST_SEND = "✅ Отправить"
+BTN_BROADCAST_CANCEL = "✖️ Отмена"

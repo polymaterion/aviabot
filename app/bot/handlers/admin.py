@@ -55,13 +55,13 @@ async def _send_in_chunks(message: Message, header: str, lines: list[str]) -> No
         await message.answer("\n".join(chunk))
 
 
-def _is_admin(telegram_id: int) -> bool:
+def is_admin(telegram_id: int) -> bool:
     return telegram_id in get_settings().admin_telegram_ids
 
 
 @router.message(Command("users"))
 async def list_users(message: Message, session: AsyncSession) -> None:
-    if not _is_admin(message.from_user.id):
+    if not is_admin(message.from_user.id):
         await message.answer(t.ADMIN_ONLY)
         return
 
@@ -72,7 +72,7 @@ async def list_users(message: Message, session: AsyncSession) -> None:
 
 @router.message(Command("new_users"))
 async def list_new_users(message: Message, session: AsyncSession) -> None:
-    if not _is_admin(message.from_user.id):
+    if not is_admin(message.from_user.id):
         await message.answer(t.ADMIN_ONLY)
         return
 

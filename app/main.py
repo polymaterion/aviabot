@@ -7,7 +7,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
-from app.bot.handlers import admin, search, settings as settings_handlers, start, subscriptions
+from app.bot.handlers import admin, broadcast, search, settings as settings_handlers, start, subscriptions
 from app.bot.middlewares.db import DatabaseMiddleware
 from app.config.settings import get_settings
 from app.logging_config import setup_logging
@@ -31,6 +31,7 @@ async def main() -> None:
     dp.update.middleware(DatabaseMiddleware())
 
     dp.include_router(admin.router)
+    dp.include_router(broadcast.router)
     dp.include_router(start.router)
     dp.include_router(search.router)
     dp.include_router(subscriptions.router)
