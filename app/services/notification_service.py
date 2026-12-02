@@ -4,7 +4,7 @@ import logging
 from typing import Callable
 
 from aiogram import Bot
-from aiogram.exceptions import TelegramAPIError
+from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.base import BaseStorage, StorageKey
 from aiogram.types import InlineKeyboardMarkup
@@ -12,13 +12,15 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.screen.manager import notify_and_clear_screen
-from app.bot.texts import ru as t
+from app.i18n import t
 from app.database.models import NotificationType, Subscription
 from app.database.repositories.flight_repository import FlightRepository
 from app.database.repositories.subscription_repository import SubscriptionRepository
+from app.database.repositories.user_repository import UserRepository
 from app.providers.base import FlightResult
 from app.services.affiliate_service import AffiliateService
 from app.services.airport_service import AirportService
+from app.i18n import use_language
 from app.services.date_service import format_date_ru
 
 logger = logging.getLogger(__name__)
@@ -85,9 +87,12 @@ class NotificationService:
         previous_price = subscription.last_known_price
 
         if best_result is None:
-            # Ничего подходящего не найдено сейчас - просто фиксируем состояние.
+            # Ничего подходящего не найдено сейчас - фиксируем, что билета нет.
+            # Последнюю известную цену НЕ стираем: по ней при возвращении билета
+            # отличаем «снова доступен» от «найден новый» (раньше цена
+            # обнулялась, и «снова доступен» не срабатывало никогда).
             await self._subscription_repo.update_last_known_state(
-                subscription, price=None, flight_id=None, available=False
+                subscription, price=previous_price, flight_id=None, available=False
             )
             return
 
@@ -133,6 +138,7 @@ class NotificationService:
                 date_str=date_str,
                 price=new_price,
                 previous_price=previous_price,
+                language=subscription.user.language,
             )
 
         await self._flight_repo.add_notification(
@@ -146,7 +152,7 @@ class NotificationService:
     def _resolve_city_name(self, iata: str) -> str:
         city = self._city_service.get_by_iata(iata)
         if city is not None:
-            return city.name
+            return city.display_name
         return self._airport_service.city_name(iata)
 
     def _buy_button(self, flight: FlightResult) -> InlineKeyboardMarkup:
@@ -169,7 +175,46 @@ class NotificationService:
         date_str: str,
         price: float,
         previous_price: float | None,
+        language: str | None = None,
     ) -> None:
+        # Уведомление уходит из фоновой задачи, а не из ответа на действие
+        # пользователя, поэтому язык адресата задаётся явно.
+        with use_language(language):
+            text, keyboard = self._build_notification(
+                notification_type, flight, date_str, price, previous_price
+            )
+
+        try:
+            state = FSMContext(
+                storage=self._storage,
+                key=StorageKey(bot_id=self._bot.id, chat_id=telegram_id, user_id=telegram_id),
+            )
+            await notify_and_clear_screen(
+                bot=self._bot,
+                state=state,
+                chat_id=telegram_id,
+                text=text,
+                reply_markup=keyboard,
+            )
+        except TelegramForbiddenError:
+            # Пользователь заблокировал бота: запоминаем, чтобы не пытаться
+            # слать ему уведомления в каждом цикле мониторинга.
+            logger.info("notification_user_blocked_bot", extra={"telegram_id": telegram_id})
+            await UserRepository(self._session).set_blocked([telegram_id], True)
+        except TelegramAPIError as exc:
+            logger.warning(
+                "notification_send_failed", extra={"telegram_id": telegram_id, "error": str(exc)}
+            )
+
+    def _build_notification(
+        self,
+        notification_type: NotificationType,
+        flight: FlightResult,
+        date_str: str,
+        price: float,
+        previous_price: float | None,
+    ) -> tuple[str, InlineKeyboardMarkup]:
+        """Текст и кнопка уведомления на текущем языке (см. use_language)."""
         origin_name = self._resolve_city_name(flight.origin)
         destination_name = self._resolve_city_name(flight.destination)
         currency = flight.currency
@@ -191,20 +236,4 @@ class NotificationService:
             text = t.NOTIFY_FLIGHT_BACK.format(
                 origin=origin_name, destination=destination_name, date=date_str, price=price, currency=currency
             )
-
-        try:
-            state = FSMContext(
-                storage=self._storage,
-                key=StorageKey(bot_id=self._bot.id, chat_id=telegram_id, user_id=telegram_id),
-            )
-            await notify_and_clear_screen(
-                bot=self._bot,
-                state=state,
-                chat_id=telegram_id,
-                text=text,
-                reply_markup=self._buy_button(flight),
-            )
-        except TelegramAPIError as exc:
-            logger.warning(
-                "notification_send_failed", extra={"telegram_id": telegram_id, "error": str(exc)}
-            )
+        return text, self._buy_button(flight)

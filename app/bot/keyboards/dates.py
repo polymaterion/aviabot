@@ -1,7 +1,7 @@
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.bot.texts import ru as t
+from app.i18n import t
 
 CB_DATE_EXACT = "date_exact"
 CB_DATE_FLEXIBLE = "date_flexible"

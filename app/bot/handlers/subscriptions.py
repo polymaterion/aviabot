@@ -22,16 +22,12 @@ from app.bot.keyboards.subscriptions import (
 )
 from app.bot.screen.manager import clear_state_keep_screen, show_screen, update_screen
 from app.bot.states.search import EditSubscriptionState
-from app.bot.texts import ru as t
-from app.config.settings import get_settings
+from app.i18n import t
 from app.database.models import User
-from app.services.city_service import CityService
 from app.services.subscription_service import SubscriptionService
+from app.container import Services
 
 router = Router(name="subscriptions")
-
-settings = get_settings()
-city_service = CityService(settings.cities_file)
 
 # In-memory кэш списка подписок текущей карусели (аналогично _results_cache
 # в search.py) - ключ chat_id, значение - список объектов Subscription для
@@ -46,7 +42,14 @@ def _back_to_edit_menu_keyboard(index: int) -> InlineKeyboardBuilder:
 
 
 async def _render_subscriptions_page(
-    *, bot, state: FSMContext, chat_id: int, index: int, as_new_screen: bool, callback: CallbackQuery | None = None
+    *,
+    bot,
+    state: FSMContext,
+    chat_id: int,
+    index: int,
+    as_new_screen: bool,
+    callback: CallbackQuery | None = None,
+    services: Services,
 ) -> None:
     subscriptions = _subscriptions_cache.get(chat_id, [])
     if not subscriptions:
@@ -54,7 +57,7 @@ async def _render_subscriptions_page(
 
     index = index % len(subscriptions)
     subscription = subscriptions[index]
-    caption = render_subscription_card(subscription, city_service)
+    caption = render_subscription_card(subscription, services.city_service)
     keyboard = subscription_card_keyboard(subscription.id, index=index, total=len(subscriptions))
 
     if as_new_screen:
@@ -65,7 +68,7 @@ async def _render_subscriptions_page(
 
 
 @router.callback_query(F.data == "main_my_subscriptions")
-async def list_subscriptions(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession) -> None:
+async def list_subscriptions(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession, services: Services) -> None:
     service = SubscriptionService(session)
     subscriptions = await service.list_for_user(user.id)
     chat_id = callback.message.chat.id
@@ -85,12 +88,12 @@ async def list_subscriptions(callback: CallbackQuery, state: FSMContext, user: U
         chat_id=chat_id,
         index=0,
         as_new_screen=False,
-        callback=callback,
+        callback=callback, services=services,
     )
 
 
 @router.callback_query(F.data.startswith(f"{CB_PAGE_PREFIX}:{SCREEN_SUBSCRIPTIONS}:"))
-async def paginate_subscriptions(callback: CallbackQuery, state: FSMContext) -> None:
+async def paginate_subscriptions(callback: CallbackQuery, state: FSMContext, services: Services) -> None:
     index = int(callback.data.rsplit(":", 1)[1])
     await callback.answer()
     await _render_subscriptions_page(
@@ -99,12 +102,12 @@ async def paginate_subscriptions(callback: CallbackQuery, state: FSMContext) -> 
         chat_id=callback.message.chat.id,
         index=index,
         as_new_screen=False,
-        callback=callback,
+        callback=callback, services=services,
     )
 
 
 @router.callback_query(F.data.startswith(f"{CB_SUB_DELETE}:"))
-async def delete_subscription(callback: CallbackQuery, state: FSMContext, session: AsyncSession) -> None:
+async def delete_subscription(callback: CallbackQuery, state: FSMContext, session: AsyncSession, services: Services) -> None:
     subscription_id = int(callback.data.split(":", 1)[1])
     service = SubscriptionService(session)
     subscription = await service.get_by_id(subscription_id)
@@ -126,12 +129,12 @@ async def delete_subscription(callback: CallbackQuery, state: FSMContext, sessio
         return
 
     await _render_subscriptions_page(
-        bot=callback.bot, state=state, chat_id=chat_id, index=0, as_new_screen=False, callback=callback
+        bot=callback.bot, state=state, chat_id=chat_id, index=0, as_new_screen=False, callback=callback, services=services
     )
 
 
 @router.callback_query(F.data.startswith(f"{CB_SUB_EDIT}:"))
-async def open_edit_menu(callback: CallbackQuery, state: FSMContext, session: AsyncSession) -> None:
+async def open_edit_menu(callback: CallbackQuery, state: FSMContext, session: AsyncSession, services: Services) -> None:
     subscription_id = int(callback.data.split(":", 1)[1])
     service = SubscriptionService(session)
     subscription = await service.get_by_id(subscription_id)
@@ -146,7 +149,7 @@ async def open_edit_menu(callback: CallbackQuery, state: FSMContext, session: As
     await update_screen(
         callback=callback,
         state=state,
-        caption=render_subscription_card(subscription, city_service),
+        caption=render_subscription_card(subscription, services.city_service),
         reply_markup=edit_subscription_keyboard(
             subscription.id,
             has_max_price=subscription.max_price is not None,
@@ -158,7 +161,7 @@ async def open_edit_menu(callback: CallbackQuery, state: FSMContext, session: As
 
 
 @router.callback_query(F.data.startswith(f"{CB_SUB_EDIT_BACK}:"))
-async def back_from_edit_menu(callback: CallbackQuery, state: FSMContext) -> None:
+async def back_from_edit_menu(callback: CallbackQuery, state: FSMContext, services: Services) -> None:
     index = int(callback.data.split(":", 1)[1])
     await callback.answer()
     await _render_subscriptions_page(
@@ -167,7 +170,7 @@ async def back_from_edit_menu(callback: CallbackQuery, state: FSMContext) -> Non
         chat_id=callback.message.chat.id,
         index=index,
         as_new_screen=False,
-        callback=callback,
+        callback=callback, services=services,
     )
 
 
@@ -189,7 +192,7 @@ async def ask_new_max_price(callback: CallbackQuery, state: FSMContext) -> None:
 
 
 @router.message(EditSubscriptionState.waiting_new_max_price)
-async def new_max_price_entered(message, state: FSMContext, session: AsyncSession) -> None:
+async def new_max_price_entered(message, state: FSMContext, session: AsyncSession, services: Services) -> None:
     raw = (message.text or "").strip().replace(",", ".")
     data = await state.get_data()
     subscription_id = data.get("editing_subscription_id")
@@ -232,7 +235,7 @@ async def new_max_price_entered(message, state: FSMContext, session: AsyncSessio
         bot=message.bot,
         state=state,
         chat_id=message.chat.id,
-        caption=render_subscription_card(subscription, city_service),
+        caption=render_subscription_card(subscription, services.city_service),
         reply_markup=edit_subscription_keyboard(
             subscription.id,
             has_max_price=True,
@@ -244,7 +247,7 @@ async def new_max_price_entered(message, state: FSMContext, session: AsyncSessio
 
 
 @router.callback_query(F.data.startswith(f"{CB_SUB_EDIT_REMOVE_MAX_PRICE}:"))
-async def remove_max_price(callback: CallbackQuery, state: FSMContext, session: AsyncSession) -> None:
+async def remove_max_price(callback: CallbackQuery, state: FSMContext, session: AsyncSession, services: Services) -> None:
     subscription_id = int(callback.data.split(":", 1)[1])
     service = SubscriptionService(session)
     subscription = await service.get_by_id(subscription_id)
@@ -261,7 +264,7 @@ async def remove_max_price(callback: CallbackQuery, state: FSMContext, session: 
     await update_screen(
         callback=callback,
         state=state,
-        caption=render_subscription_card(subscription, city_service),
+        caption=render_subscription_card(subscription, services.city_service),
         reply_markup=edit_subscription_keyboard(
             subscription.id,
             has_max_price=False,
@@ -273,7 +276,7 @@ async def remove_max_price(callback: CallbackQuery, state: FSMContext, session: 
 
 
 @router.callback_query(F.data.startswith(f"{CB_SUB_EDIT_TOGGLE_DIRECT}:"))
-async def toggle_direct_only(callback: CallbackQuery, state: FSMContext, session: AsyncSession) -> None:
+async def toggle_direct_only(callback: CallbackQuery, state: FSMContext, session: AsyncSession, services: Services) -> None:
     subscription_id = int(callback.data.split(":", 1)[1])
     service = SubscriptionService(session)
     subscription = await service.get_by_id(subscription_id)
@@ -292,7 +295,7 @@ async def toggle_direct_only(callback: CallbackQuery, state: FSMContext, session
     await update_screen(
         callback=callback,
         state=state,
-        caption=render_subscription_card(subscription, city_service),
+        caption=render_subscription_card(subscription, services.city_service),
         reply_markup=edit_subscription_keyboard(
             subscription.id,
             has_max_price=subscription.max_price is not None,

@@ -2,25 +2,19 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from app.bot.texts import ru as t
+from app.i18n import t
 from app.providers.base import FlightResult
 from app.services.airline_service import AirlineService
 from app.services.airport_service import AirportService
 from app.services.city_service import CityService
 
-_MONTHS_RU = {
-    1: "января", 2: "февраля", 3: "марта", 4: "апреля", 5: "мая", 6: "июня",
-    7: "июля", 8: "августа", 9: "сентября", 10: "октября", 11: "ноября", 12: "декабря",
-}
-
-
 def _format_day_month(dt: datetime) -> str:
-    return f"{dt.day} {_MONTHS_RU[dt.month]}"
+    return f"{dt.day} {t.MONTH_NAMES[dt.month]}"
 
 
 def _city_name(city_service: CityService, iata: str) -> str:
     city = city_service.get_by_iata(iata)
-    return city.name if city is not None else iata
+    return city.display_name if city is not None else iata
 
 
 def render_flight_card(
@@ -100,7 +94,7 @@ def render_subscription_card(subscription, city_service: CityService) -> str:
             f"{_format_day_month(datetime.combine(subscription.departure_date_from, datetime.min.time()))}"
             f" - {_format_day_month(datetime.combine(subscription.departure_date_to, datetime.min.time()))}"
             if subscription.departure_date_from and subscription.departure_date_to
-            else "гибкие даты"
+            else t.SUB_FLEXIBLE_DATES
         )
     else:
         date_str = (
@@ -110,23 +104,26 @@ def render_subscription_card(subscription, city_service: CityService) -> str:
         )
 
     status_label = {
-        "active": "🟢 Активна",
-        "paused": "⏸ На паузе",
+        "active": t.SUB_STATUS_ACTIVE,
+        "paused": t.SUB_STATUS_PAUSED,
     }.get(subscription.status.value if hasattr(subscription.status, "value") else subscription.status, "")
 
-    price = subscription.last_known_price
+    # Цена показывается, только пока билет доступен: после исчезновения
+    # билета last_known_price хранит прошлую цену (для уведомления
+    # «снова доступен»), но как текущую её показывать нельзя.
+    price = subscription.last_known_price if subscription.last_seen_available else None
     price_line = (
-        f"от {price:.0f} {subscription.currency}"
+        t.SUB_PRICE_FROM.format(price=f"{price:.0f}", currency=subscription.currency)
         if price is not None
-        else "цена ещё не найдена"
+        else t.SUB_PRICE_NOT_FOUND
     )
 
     max_price_line = (
-        f"Бюджет: до {subscription.max_price:.0f} {subscription.currency}"
+        t.SUB_BUDGET_UP_TO.format(price=f"{subscription.max_price:.0f}", currency=subscription.currency)
         if subscription.max_price is not None
-        else "Бюджет: не ограничен"
+        else t.SUB_BUDGET_UNLIMITED
     )
-    direct_only_line = "Только прямые рейсы" if subscription.direct_only else "Прямые и с пересадкой"
+    direct_only_line = t.SUB_DIRECT_ONLY if subscription.direct_only else t.SUB_DIRECT_AND_TRANSFERS
 
     lines = [
         f"🔔 {origin_name} ➜ {destination_name}",

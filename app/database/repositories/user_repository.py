@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.models import User
@@ -52,6 +52,7 @@ class UserRepository:
 
     async def update_language(self, user: User, language: str) -> None:
         user.language = language
+        user.language_chosen = True  # пользователь сам выбрал язык - экран выбора больше не нужен
         await self.session.flush()
 
     async def update_currency(self, user: User, currency: str) -> None:
@@ -79,9 +80,25 @@ class UserRepository:
             user.reported_as_new = True
         await self.session.flush()
 
-    async def list_telegram_ids(self) -> list[int]:
-        """telegram_id всех пользователей - получатели рассылки /broadcast."""
-        result = await self.session.execute(
-            select(User.telegram_id).order_by(User.created_at, User.id)
-        )
+    async def list_telegram_ids(self, *, include_blocked: bool = False) -> list[int]:
+        """telegram_id получателей рассылки /broadcast. Заблокировавшие бота
+        пропускаются, если не указано обратное."""
+        query = select(User.telegram_id).order_by(User.created_at, User.id)
+        if not include_blocked:
+            query = query.where(User.bot_blocked.is_(False))
+        result = await self.session.execute(query)
         return list(result.scalars().all())
+
+    async def count_blocked(self) -> int:
+        result = await self.session.execute(
+            select(func.count()).select_from(User).where(User.bot_blocked.is_(True))
+        )
+        return int(result.scalar_one())
+
+    async def set_blocked(self, telegram_ids: list[int], blocked: bool) -> None:
+        """Массово помечает пользователей заблокировавшими (или вернувшимися)."""
+        if not telegram_ids:
+            return
+        await self.session.execute(
+            update(User).where(User.telegram_id.in_(telegram_ids)).values(bot_blocked=blocked)
+        )

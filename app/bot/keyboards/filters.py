@@ -1,7 +1,7 @@
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.bot.texts import ru as t
+from app.i18n import t
 
 CB_TOGGLE_DIRECT = "toggle_direct"
 CB_SET_MAX_PRICE = "set_max_price"

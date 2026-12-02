@@ -1,7 +1,7 @@
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.bot.texts import ru as t
+from app.i18n import t
 from app.services.city_service import City
 
 CB_CITY_PREFIX = "city"
@@ -28,7 +28,7 @@ def city_choice_keyboard(cities: list[City], *, step: str) -> InlineKeyboardMark
 
     for city in cities:
         builder.button(
-            text=f"{_city_emoji(city)} {city.name}", callback_data=f"{CB_CITY_PREFIX}:{step}:{city.iata}"
+            text=f"{_city_emoji(city)} {city.display_name}", callback_data=f"{CB_CITY_PREFIX}:{step}:{city.iata}"
         )
     builder.button(text=t.BTN_OTHER_CITY, callback_data=f"{CB_OTHER_CITY}:{step}")
     builder.button(text=t.BTN_CANCEL, callback_data=CB_CANCEL_SEARCH)
@@ -51,7 +51,7 @@ def city_variants_keyboard(cities: list[City], *, step: str) -> InlineKeyboardMa
     builder = InlineKeyboardBuilder()
     for city in cities:
         builder.button(
-            text=f"{city.name}, {city.country} ({city.iata})",
+            text=f"{city.display_name}, {city.display_country} ({city.iata})",
             callback_data=f"{CB_CITY_PREFIX}:{step}:{city.iata}",
         )
     builder.button(text=t.BTN_CANCEL, callback_data=CB_CANCEL_SEARCH)

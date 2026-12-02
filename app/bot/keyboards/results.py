@@ -3,7 +3,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.bot.keyboards.carousel import build_carousel_keyboard
 from app.bot.keyboards.main import CB_BACK_TO_MAIN_MENU, back_to_menu_button
-from app.bot.texts import ru as t
+from app.i18n import t
 
 CB_TRACK_PREFIX = "track"
 SCREEN_FLIGHT_RESULTS = "flight_results"

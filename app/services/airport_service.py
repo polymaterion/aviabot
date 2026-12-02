@@ -4,12 +4,26 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.i18n import current_language
+
 
 @dataclass(slots=True, frozen=True)
 class AirportEntry:
     iata: str
     city: str
     airport_note: str | None  # уточнение аэропорта в скобках, строчными буквами
+    city_tk: str | None = None
+    airport_note_tk: str | None = None
+
+    @property
+    def local_city(self) -> str:
+        return self.city_tk if current_language() == "tk" and self.city_tk else self.city
+
+    @property
+    def local_note(self) -> str | None:
+        if current_language() == "tk" and self.airport_note_tk:
+            return self.airport_note_tk
+        return self.airport_note
 
 
 class AirportService:
@@ -29,7 +43,11 @@ class AirportService:
             raw = json.load(f)
         self._by_iata = {
             item["iata"]: AirportEntry(
-                iata=item["iata"], city=item["city"], airport_note=item.get("airport_note")
+                iata=item["iata"],
+                city=item["city"],
+                airport_note=item.get("airport_note"),
+                city_tk=item.get("city_tk"),
+                airport_note_tk=item.get("airport_note_tk"),
             )
             for item in raw
         }
@@ -45,7 +63,7 @@ class AirportService:
         (MOW), так и для кода конкретного аэропорта (SVO -> Москва).
         Если код неизвестен, возвращает сам код как крайний фоллбэк."""
         entry = self.get(iata)
-        return entry.city if entry is not None else iata
+        return entry.local_city if entry is not None else iata
 
     def display_name(self, iata: str) -> str:
         """Название для карточки билета: 'Москва' для городского кода,
@@ -53,6 +71,6 @@ class AirportService:
         entry = self.get(iata)
         if entry is None:
             return iata
-        if entry.airport_note:
-            return f"{entry.city} ({entry.airport_note})"
-        return entry.city
+        if entry.local_note:
+            return f"{entry.local_city} ({entry.local_note})"
+        return entry.local_city

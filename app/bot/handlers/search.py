@@ -48,16 +48,9 @@ from app.bot.keyboards.results import (
 )
 from app.bot.screen.manager import show_screen, update_screen
 from app.bot.states.search import SearchState
-from app.bot.texts import ru as t
-from app.config.settings import get_settings
+from app.i18n import t
 from app.database.models import User
 from app.database.repositories.flight_repository import FlightRepository
-from app.providers.travelpayouts.client import TravelpayoutsClient
-from app.providers.travelpayouts.provider import TravelpayoutsProvider
-from app.services.affiliate_service import AffiliateService
-from app.services.airline_service import AirlineService
-from app.services.airport_service import AirportService
-from app.services.city_service import CityService
 from app.services.date_service import (
     DateInPastError,
     DateParseError,
@@ -69,50 +62,30 @@ from app.services.date_service import (
 )
 from app.services.search_cache import SearchCache
 from app.services.search_key import SearchParams
-from app.services.search_service import FlightSearchError, SearchService
+from app.services.search_service import FlightSearchError
 from app.services.subscription_service import SubscriptionService
+from app.container import Services
 
 logger = logging.getLogger(__name__)
 router = Router(name="search")
 
-settings = get_settings()
-city_service = CityService(settings.cities_file)
-airline_service = AirlineService(settings.airlines_file)
-airport_service = AirportService(settings.airports_file)
-affiliate_service = AffiliateService(
-    marker=settings.travelpayouts_marker, base_url=settings.travelpayouts_affiliate_base_url
-)
-_travelpayouts_client = TravelpayoutsClient(
-    token=settings.travelpayouts_token,
-    marker=settings.travelpayouts_marker,
-    base_url=settings.travelpayouts_base_url,
-    timeout_seconds=settings.http_timeout_seconds,
-    max_retries=settings.http_max_retries,
-    retry_backoff_seconds=settings.http_retry_backoff_seconds,
-)
-_provider = TravelpayoutsProvider(_travelpayouts_client, affiliate_service.build_booking_link)
-_search_cache: SearchCache = SearchCache(ttl_seconds=settings.search_cache_ttl)
-search_service = SearchService(_provider, _search_cache)
-
 # In-memory хранилище результатов поиска текущей сессии просмотра
 # результатов (п.61 ТЗ). Ключ - telegram chat_id. Хранит объекты
 # FlightResult целиком, чтобы карточка каждой карусельной страницы
-# рендерилась без похода в БД.
-_results_cache: dict[int, list] = {}
-
-
-def _default_booking_link(origin: str, destination: str) -> str:
-    return affiliate_service.build_search_link(origin=origin, destination=destination)
+# рендерилась без похода в БД. Ограничено по времени (час) и по числу
+# чатов, чтобы не расти бесконечно; после перезапуска бота пусто - тогда
+# пользователю показывается сообщение «результаты устарели».
+_results_cache: SearchCache[list] = SearchCache(ttl_seconds=3600, max_entries=1000)
 
 
 # --- Entry point ---
 
 
 @router.callback_query(F.data == "main_find_ticket")
-async def start_search(callback: CallbackQuery, state: FSMContext, user: User) -> None:
+async def start_search(callback: CallbackQuery, state: FSMContext, user: User, services: Services) -> None:
     await state.clear()
-    _results_cache.pop(callback.message.chat.id, None)
-    quick_cities = city_service.get_quick_select()
+    _results_cache.invalidate(callback.message.chat.id)
+    quick_cities = services.city_service.get_quick_select()
     await state.set_state(SearchState.waiting_origin)
     # Валюта пользователя (настраивается в ⚙️ Настройки) фиксируется в
     # начале поиска и используется во всех запросах к провайдеру и при
@@ -140,9 +113,9 @@ async def cancel_search(callback: CallbackQuery, state: FSMContext) -> None:
 
 
 @router.callback_query(F.data.startswith(f"{CB_CITY_PREFIX}:"))
-async def city_selected(callback: CallbackQuery, state: FSMContext) -> None:
+async def city_selected(callback: CallbackQuery, state: FSMContext, services: Services) -> None:
     _, step, iata = callback.data.split(":")
-    city = city_service.get_by_iata(iata)
+    city = services.city_service.get_by_iata(iata)
     await callback.answer()
 
     if city is None:
@@ -150,8 +123,8 @@ async def city_selected(callback: CallbackQuery, state: FSMContext) -> None:
         return
 
     if step == "origin":
-        await state.update_data(origin=city.iata, origin_name=city.name)
-        quick_cities = city_service.get_quick_select(exclude_iata=city.iata)
+        await state.update_data(origin=city.iata, origin_name=city.display_name)
+        quick_cities = services.city_service.get_quick_select(exclude_iata=city.iata)
         await state.set_state(SearchState.waiting_destination)
         await update_screen(
             callback=callback,
@@ -160,7 +133,7 @@ async def city_selected(callback: CallbackQuery, state: FSMContext) -> None:
             reply_markup=city_choice_keyboard(quick_cities, step="destination"),
         )
     else:
-        await state.update_data(destination=city.iata, destination_name=city.name)
+        await state.update_data(destination=city.iata, destination_name=city.display_name)
         await state.set_state(SearchState.waiting_date_type)
         await update_screen(
             callback=callback, state=state, caption=t.ASK_DATE_TYPE, reply_markup=date_type_keyboard()
@@ -181,18 +154,18 @@ async def other_city_requested(callback: CallbackQuery, state: FSMContext) -> No
 
 @router.message(SearchState.waiting_origin_manual)
 @router.message(SearchState.waiting_destination_manual)
-async def manual_city_input(message, state: FSMContext) -> None:
+async def manual_city_input(message, state: FSMContext, services: Services) -> None:
     data = await state.get_data()
     step = data.get("city_step", "origin")
     exclude_iata = data.get("origin") if step == "destination" else None
 
-    matches = city_service.search(message.text or "", exclude_iata=exclude_iata)
+    matches = services.city_service.search(message.text or "", exclude_iata=exclude_iata)
     if not matches:
         await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.CITY_NOT_FOUND, reply_markup=cancel_only_keyboard())
         return
 
     if len(matches) == 1:
-        await _apply_city_choice(message, state, step, matches[0].iata)
+        await _apply_city_choice(message, state, step, matches[0].iata, services=services)
         return
 
     await state.set_state(
@@ -207,15 +180,15 @@ async def manual_city_input(message, state: FSMContext) -> None:
     )
 
 
-async def _apply_city_choice(message, state: FSMContext, step: str, iata: str) -> None:
-    city = city_service.get_by_iata(iata)
+async def _apply_city_choice(message, state: FSMContext, step: str, iata: str, services: Services) -> None:
+    city = services.city_service.get_by_iata(iata)
     if city is None:
         await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.CITY_NOT_FOUND, reply_markup=cancel_only_keyboard())
         return
 
     if step == "origin":
-        await state.update_data(origin=city.iata, origin_name=city.name)
-        quick_cities = city_service.get_quick_select(exclude_iata=city.iata)
+        await state.update_data(origin=city.iata, origin_name=city.display_name)
+        quick_cities = services.city_service.get_quick_select(exclude_iata=city.iata)
         await state.set_state(SearchState.waiting_destination)
         await show_screen(
             bot=message.bot,
@@ -225,7 +198,7 @@ async def _apply_city_choice(message, state: FSMContext, step: str, iata: str) -
             reply_markup=city_choice_keyboard(quick_cities, step="destination"),
         )
     else:
-        await state.update_data(destination=city.iata, destination_name=city.name)
+        await state.update_data(destination=city.iata, destination_name=city.display_name)
         await state.set_state(SearchState.waiting_date_type)
         await show_screen(
             bot=message.bot,
@@ -473,9 +446,9 @@ async def max_price_entered(message, state: FSMContext) -> None:
 
 
 @router.callback_query(F.data == CB_RUN_SEARCH, SearchState.waiting_filters)
-async def run_search_button(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession) -> None:
+async def run_search_button(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession, services: Services) -> None:
     await callback.answer()
-    await _run_search(callback, state, user, session)
+    await _run_search(callback, state, user, session, services=services)
 
 
 def _build_search_params(data: dict) -> SearchParams:
@@ -501,7 +474,7 @@ def _build_search_params(data: dict) -> SearchParams:
     )
 
 
-async def _run_search(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession) -> None:
+async def _run_search(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession, services: Services) -> None:
     data = await state.get_data()
     params = _build_search_params(data)
     chat_id = callback.message.chat.id
@@ -522,7 +495,7 @@ async def _run_search(callback: CallbackQuery, state: FSMContext, user: User, se
     )
 
     try:
-        results = await search_service.search(params)
+        results = await services.search_service.search(params)
     except FlightSearchError:
         await show_screen(bot=callback.bot, state=state, chat_id=chat_id, caption=t.SEARCH_API_ERROR)
         return
@@ -550,7 +523,7 @@ async def _run_search(callback: CallbackQuery, state: FSMContext, user: User, se
         within_budget = [r for r in results if r.price <= params.max_price]
 
     if not within_budget:
-        cheapest = search_service.cheapest(results)
+        cheapest = services.search_service.cheapest(results)
         await state.set_state(SearchState.viewing_results)
         await state.update_data(results=[])
         await show_screen(
@@ -565,16 +538,16 @@ async def _run_search(callback: CallbackQuery, state: FSMContext, user: User, se
         return
 
     limited_results = within_budget[:10]
-    persisted = await search_service.persist_results(session, limited_results)
+    persisted = await services.search_service.persist_results(session, limited_results)
 
     await state.set_state(SearchState.viewing_results)
     await state.update_data(
         results=[flight.id for flight in persisted],
         result_params=data,
     )
-    _results_cache[chat_id] = limited_results
+    _results_cache.set(chat_id, limited_results)
 
-    await _render_results_page(bot=callback.bot, state=state, chat_id=chat_id, index=0, as_new_screen=True)
+    await _render_results_page(bot=callback.bot, state=state, chat_id=chat_id, index=0, as_new_screen=True, services=services)
 
 
 async def _render_results_page(
@@ -585,6 +558,7 @@ async def _render_results_page(
     index: int,
     as_new_screen: bool,
     callback: CallbackQuery | None = None,
+    services: Services,
 ) -> None:
     """Рендерит одну страницу карусели результатов поиска на фото-экране.
 
@@ -592,14 +566,14 @@ async def _render_results_page(
     фото-экран (удаляет его, шлёт новое фото). as_new_screen=False -
     навигация ◀️▶️ по уже открытой карусели, редактирует то же фото-сообщение.
     """
-    results = _results_cache.get(chat_id, [])
+    results = _results_cache.get(chat_id)
     if not results:
         return
 
     index = index % len(results)
     flight = results[index]
-    booking_url = flight.booking_url or _default_booking_link(flight.origin, flight.destination)
-    caption = render_flight_card(flight, city_service, airline_service, airport_service)
+    booking_url = flight.booking_url or services.booking_link(flight.origin, flight.destination)
+    caption = render_flight_card(flight, services.city_service, services.airline_service, services.airport_service)
     keyboard = flight_card_keyboard(index, len(results), booking_url)
 
     if as_new_screen:
@@ -610,8 +584,16 @@ async def _render_results_page(
 
 
 @router.callback_query(F.data.startswith(f"{CB_PAGE_PREFIX}:{SCREEN_FLIGHT_RESULTS}:"), SearchState.viewing_results)
-async def paginate_flight_results(callback: CallbackQuery, state: FSMContext) -> None:
+async def paginate_flight_results(callback: CallbackQuery, state: FSMContext, services: Services) -> None:
     index = int(callback.data.rsplit(":", 1)[1])
+    if not _results_cache.get(callback.message.chat.id):
+        # Бот перезапускался или результаты просрочены - листать нечего.
+        await state.clear()
+        await update_screen(
+            callback=callback, state=state, caption=t.MAIN_MENU, reply_markup=main_menu_keyboard()
+        )
+        await callback.answer(t.RESULTS_EXPIRED, show_alert=True)
+        return
     await callback.answer()
     await _render_results_page(
         bot=callback.bot,
@@ -619,7 +601,7 @@ async def paginate_flight_results(callback: CallbackQuery, state: FSMContext) ->
         chat_id=callback.message.chat.id,
         index=index,
         as_new_screen=False,
-        callback=callback,
+        callback=callback, services=services,
     )
 
 
@@ -648,10 +630,10 @@ async def no_results_increase_budget(callback: CallbackQuery, state: FSMContext)
 
 
 @router.callback_query(F.data == CB_NO_RESULTS_ALLOW_TRANSFERS)
-async def no_results_allow_transfers(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession) -> None:
+async def no_results_allow_transfers(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession, services: Services) -> None:
     await state.update_data(direct_only=False)
     await callback.answer()
-    await _run_search(callback, state, user, session)
+    await _run_search(callback, state, user, session, services=services)
 
 
 @router.callback_query(F.data == CB_NO_RESULTS_TRACK)

@@ -1,7 +1,9 @@
 [
   {
     "name": "Ашхабад",
+    "name_tk": "Aşgabat",
     "country": "Туркменистан",
+    "country_tk": "Türkmenistan",
     "iata": "ASB",
     "aliases": ["Ashgabat", "Ашхабат", "Ashkhabad"],
     "category": "turkmenistan",
@@ -9,7 +11,9 @@
   },
   {
     "name": "Туркменабат",
+    "name_tk": "Türkmenabat",
     "country": "Туркменистан",
+    "country_tk": "Türkmenistan",
     "iata": "CRZ",
     "aliases": ["Turkmenabat", "Чарджоу", "Charjew"],
     "category": "turkmenistan",
@@ -17,7 +21,9 @@
   },
   {
     "name": "Мары",
+    "name_tk": "Mary",
     "country": "Туркменистан",
+    "country_tk": "Türkmenistan",
     "iata": "MYP",
     "aliases": ["Mary"],
     "category": "turkmenistan",
@@ -25,7 +31,9 @@
   },
   {
     "name": "Дашогуз",
+    "name_tk": "Daşoguz",
     "country": "Туркменистан",
+    "country_tk": "Türkmenistan",
     "iata": "TAZ",
     "aliases": ["Dashoguz", "Дашховуз"],
     "category": "turkmenistan",
@@ -33,7 +41,9 @@
   },
   {
     "name": "Туркменбаши",
+    "name_tk": "Türkmenbaşy",
     "country": "Туркменистан",
+    "country_tk": "Türkmenistan",
     "iata": "KRW",
     "aliases": ["Turkmenbashi", "Красноводск", "Krasnovodsk"],
     "category": "turkmenistan",
@@ -41,7 +51,9 @@
   },
   {
     "name": "Балканабад",
+    "name_tk": "Balkanabat",
     "country": "Туркменистан",
+    "country_tk": "Türkmenistan",
     "iata": "NBD",
     "aliases": ["Balkanabat", "Небит-Даг", "Nebit-Dag"],
     "category": "turkmenistan",
@@ -49,7 +61,9 @@
   },
   {
     "name": "Стамбул",
+    "name_tk": "Stambul",
     "country": "Турция",
+    "country_tk": "Türkiýe",
     "iata": "IST",
     "aliases": ["Istanbul"],
     "category": "turkmenistan_airlines_destination",
@@ -57,7 +71,9 @@
   },
   {
     "name": "Дубай",
+    "name_tk": "Dubaý",
     "country": "ОАЭ",
+    "country_tk": "BAE",
     "iata": "DXB",
     "aliases": ["Dubai"],
     "category": "turkmenistan_airlines_destination",
@@ -65,7 +81,9 @@
   },
   {
     "name": "Абу-Даби",
+    "name_tk": "Abu-Dabi",
     "country": "ОАЭ",
+    "country_tk": "BAE",
     "iata": "AUH",
     "aliases": ["Abu Dhabi"],
     "category": "turkmenistan_airlines_destination",
@@ -73,7 +91,9 @@
   },
   {
     "name": "Дели",
+    "name_tk": "Deli",
     "country": "Индия",
+    "country_tk": "Hindistan",
     "iata": "DEL",
     "aliases": ["Delhi", "New Delhi", "Нью-Дели"],
     "category": "turkmenistan_airlines_destination",
@@ -81,7 +101,9 @@
   },
   {
     "name": "Пекин",
+    "name_tk": "Pekin",
     "country": "Китай",
+    "country_tk": "Hytaý",
     "iata": "BJS",
     "aliases": ["Beijing"],
     "category": "turkmenistan_airlines_destination",
@@ -89,7 +111,9 @@
   },
   {
     "name": "Франкфурт",
+    "name_tk": "Frankfurt",
     "country": "Германия",
+    "country_tk": "Germaniýa",
     "iata": "FRA",
     "aliases": ["Frankfurt"],
     "category": "turkmenistan_airlines_destination",
@@ -97,7 +121,9 @@
   },
   {
     "name": "Лондон",
+    "name_tk": "London",
     "country": "Великобритания",
+    "country_tk": "Beýik Britaniýa",
     "iata": "LON",
     "aliases": ["London"],
     "category": "turkmenistan_airlines_destination",
@@ -105,7 +131,9 @@
   },
   {
     "name": "Москва",
+    "name_tk": "Moskwa",
     "country": "Россия",
+    "country_tk": "Russiýa",
     "iata": "MOW",
     "aliases": ["Moscow"],
     "category": "popular_transit",
@@ -113,7 +141,9 @@
   },
   {
     "name": "Казань",
+    "name_tk": "Kazan",
     "country": "Россия",
+    "country_tk": "Russiýa",
     "iata": "KZN",
     "aliases": ["Kazan"],
     "category": "popular_transit",
@@ -121,7 +151,9 @@
   },
   {
     "name": "Санкт-Петербург",
+    "name_tk": "Sankt-Peterburg",
     "country": "Россия",
+    "country_tk": "Russiýa",
     "iata": "LED",
     "aliases": ["Saint Petersburg", "Питер", "St Petersburg"],
     "category": "popular_transit",
@@ -129,7 +161,9 @@
   },
   {
     "name": "Екатеринбург",
+    "name_tk": "Ýekaterinburg",
     "country": "Россия",
+    "country_tk": "Russiýa",
     "iata": "SVX",
     "aliases": ["Yekaterinburg"],
     "category": "popular_transit",
@@ -137,7 +171,9 @@
   },
   {
     "name": "Ташкент",
+    "name_tk": "Daşkent",
     "country": "Узбекистан",
+    "country_tk": "Özbegistan",
     "iata": "TAS",
     "aliases": ["Tashkent"],
     "category": "popular_transit",
@@ -145,7 +181,9 @@
   },
   {
     "name": "Самарканд",
+    "name_tk": "Samarkand",
     "country": "Узбекистан",
+    "country_tk": "Özbegistan",
     "iata": "SKD",
     "aliases": ["Samarkand"],
     "category": "popular_transit",
@@ -153,7 +191,9 @@
   },
   {
     "name": "Баку",
+    "name_tk": "Baku",
     "country": "Азербайджан",
+    "country_tk": "Azerbaýjan",
     "iata": "GYD",
     "aliases": ["Baku"],
     "category": "popular_transit",
@@ -161,7 +201,9 @@
   },
   {
     "name": "Алматы",
+    "name_tk": "Almaty",
     "country": "Казахстан",
+    "country_tk": "Gazagystan",
     "iata": "ALA",
     "aliases": ["Almaty"],
     "category": "popular_transit",

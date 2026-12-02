@@ -13,8 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.handlers.admin import is_admin
 from app.bot.states.broadcast import BroadcastState
-from app.bot.texts import ru as t
+from app.bot.texts import admin as t
 from app.database.repositories.user_repository import UserRepository
+from app.database.session import get_session
 from app.services.broadcast_service import (
     MAX_BUTTONS,
     ButtonParseError,
@@ -137,12 +138,15 @@ async def _show_preview(
         await bot.send_message(chat_id, t.BROADCAST_PREVIEW_FAILED.format(error=exc.message))
         return
 
-    recipients = await UserRepository(session).list_telegram_ids()
+    user_repo = UserRepository(session)
+    recipients = await user_repo.list_telegram_ids()
+    skipped = await user_repo.count_blocked()
     await state.update_data(buttons=[{"text": b.text, "url": b.url} for b in buttons])
     await state.set_state(BroadcastState.confirm)
     await bot.send_message(
         chat_id,
-        t.BROADCAST_CONFIRM.format(count=len(recipients)),
+        t.BROADCAST_CONFIRM.format(count=len(recipients))
+        + (t.BROADCAST_SKIPPED_BLOCKED.format(count=skipped) if skipped else ""),
         reply_markup=_confirm_keyboard(),
     )
 
@@ -184,6 +188,12 @@ async def _broadcast_and_report(
     global _broadcast_running
     try:
         report = await run_broadcast(bot, recipients, from_chat_id, message_id, keyboard)
+        try:
+            # Заблокировавших бота запоминаем, чтобы не писать им снова.
+            async with get_session() as session:
+                await UserRepository(session).set_blocked(report.blocked_ids, True)
+        except Exception:
+            logger.exception("broadcast_mark_blocked_failed")
         await bot.send_message(
             admin_chat_id,
             t.BROADCAST_REPORT.format(

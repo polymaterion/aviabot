@@ -5,17 +5,34 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.i18n import current_language
+
 logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True, frozen=True)
 class City:
-    name: str
+    name: str  # русское название - основное, используется в админ-отчётах
     country: str
     iata: str
     aliases: tuple[str, ...]
     category: str
     show_in_buttons: bool
+    name_tk: str | None = None
+    country_tk: str | None = None
+
+    @property
+    def display_name(self) -> str:
+        """Название на языке текущего пользователя (нет перевода - русское)."""
+        if current_language() == "tk" and self.name_tk:
+            return self.name_tk
+        return self.name
+
+    @property
+    def display_country(self) -> str:
+        if current_language() == "tk" and self.country_tk:
+            return self.country_tk
+        return self.country
 
 
 class CityService:
@@ -42,9 +59,12 @@ class CityService:
                 name=c["name"],
                 country=c["country"],
                 iata=c["iata"],
-                aliases=tuple(c.get("aliases", [])),
+                # туркменское название тоже ищется (как псевдоним)
+                aliases=(*c.get("aliases", []), *([c["name_tk"]] if c.get("name_tk") else [])),
                 category=c.get("category", "popular_transit"),
                 show_in_buttons=bool(c.get("show_in_buttons", False)),
+                name_tk=c.get("name_tk"),
+                country_tk=c.get("country_tk"),
             )
             for c in raw
         ]
@@ -89,9 +109,13 @@ class CityService:
 
         return result
 
+    # Буквы туркменского/турецкого алфавита приводятся к латинским, чтобы
+    # «asgabat» находило «Aşgabat», а «moskwa» - Москву.
+    _FOLD = str.maketrans("şýäçöüžňı", "syacouzni")
+
     @staticmethod
     def _normalize(text: str) -> str:
-        return text.strip().lower().replace("ё", "е")
+        return text.strip().lower().replace("ё", "е").translate(CityService._FOLD)
 
     def search(self, query: str, *, exclude_iata: str | None = None, limit: int = 5) -> list[City]:
         """Пошаговый поиск (п.47 ТЗ):

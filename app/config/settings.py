@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # Database
     database_url: str = Field(..., alias="DATABASE_URL")
 
+    # Хранилище FSM. Пусто - состояния диалогов живут в памяти процесса и
+    # теряются при перезапуске; задан redis://... - переживают перезапуск.
+    redis_url: str | None = Field(default=None, alias="REDIS_URL")
+
     # Monitoring / caching
     monitoring_interval_minutes: int = Field(default=15, alias="MONITORING_INTERVAL_MINUTES")
     search_cache_ttl: int = Field(default=900, alias="SEARCH_CACHE_TTL")
@@ -69,6 +73,12 @@ class Settings(BaseSettings):
         """Возвращает порог уведомления о снижении цены для конкретной
         валюты, либо default, если для неё не задано отдельное значение."""
         return self.price_drop_thresholds.get(currency.upper(), self.price_drop_default_threshold)
+
+    # Оповещения администраторам о сбоях: не чаще одного сообщения каждого
+    # вида за alert_cooldown_seconds; мониторинг считается упавшим после
+    # monitoring_failure_threshold сбойных циклов подряд.
+    alert_cooldown_seconds: int = Field(default=1800, alias="ALERT_COOLDOWN_SECONDS")
+    monitoring_failure_threshold: int = Field(default=3, alias="MONITORING_FAILURE_THRESHOLD")
 
     # HTTP client behaviour
     http_timeout_seconds: float = Field(default=15.0, alias="HTTP_TIMEOUT_SECONDS")

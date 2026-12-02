@@ -4,16 +4,37 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: aviastan
-      POSTGRES_PASSWORD: aviastan
+      # Пароль берётся из .env (POSTGRES_PASSWORD). ВАЖНО: пароль применяется
+      # только при первом создании тома с базой. Для уже работающей базы его
+      # нужно менять командой ALTER USER - см. README, раздел «Эксплуатация».
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aviastan}
       POSTGRES_DB: aviastan
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # Порт доступен только с самого сервера (psql, бэкапы). Боту наружу он не
+    # нужен: бот ходит в базу по внутренней сети docker. Публикация вида
+    # "5432:5432" открывает базу всему интернету в обход ufw.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U aviastan"]
       interval: 5s
       timeout: 5s
+      retries: 10
+
+  # Хранилище состояний диалогов (FSM): незавершённые поиски переживают
+  # перезапуск бота. Порт наружу не публикуется. Включается переменной
+  # REDIS_URL в .env - без неё бот работает с хранением в памяти, как раньше.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
       retries: 10
 
   bot:
@@ -22,18 +43,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     env_file:
       - .env
     volumes:
       - ./app/data:/app/app/data
 
-  # Зарезервирован для будущего масштабирования: кэш, распределённые задачи,
-  # блокировки (п.53 ТЗ). Раскомментировать при необходимости.
-  # redis:
-  #   image: redis:7-alpine
-  #   restart: unless-stopped
-  #   ports:
-  #     - "6379:6379"
-
 volumes:
   postgres_data:
+  redis_data:

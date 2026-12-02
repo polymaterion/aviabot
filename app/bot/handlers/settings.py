@@ -12,12 +12,14 @@ from app.bot.keyboards.settings import (
     CB_SETTINGS_CURRENCY,
     CB_SETTINGS_LANGUAGE,
     CB_SETTINGS_NOTIFICATIONS_TOGGLE,
+    SUPPORTED_LANGUAGES,
     currency_keyboard,
     language_keyboard,
     settings_menu_keyboard,
 )
 from app.bot.screen.manager import update_screen
-from app.bot.texts import ru as t
+from app.i18n import set_language as apply_language
+from app.i18n import t
 from app.database.models import User
 from app.database.repositories.user_repository import UserRepository
 
@@ -62,7 +64,11 @@ async def choose_currency(callback: CallbackQuery, state: FSMContext) -> None:
 @router.callback_query(F.data.startswith(f"{CB_LANG_PREFIX}:"))
 async def set_language(callback: CallbackQuery, state: FSMContext, user: User, session: AsyncSession) -> None:
     code = callback.data.split(":", 1)[1]
+    if code not in dict(SUPPORTED_LANGUAGES):
+        await callback.answer()
+        return
     await UserRepository(session).update_language(user, code)
+    apply_language(code)  # ответ и меню настроек - уже на новом языке
     await callback.answer(t.LANGUAGE_UPDATED)
     await update_screen(
         callback=callback,

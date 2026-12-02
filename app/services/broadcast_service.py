@@ -4,7 +4,7 @@ import asyncio
 import logging
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError, TelegramRetryAfter
@@ -44,6 +44,8 @@ class BroadcastReport:
     sent: int = 0
     blocked: int = 0
     failed: int = 0
+    # telegram_id тех, кто заблокировал бота - чтобы пометить их в базе.
+    blocked_ids: list[int] = field(default_factory=list)
 
 
 def parse_buttons(raw: str) -> list[LinkButton]:
@@ -133,6 +135,7 @@ async def run_broadcast(
             report.sent += 1
         elif outcome == "blocked":
             report.blocked += 1
+            report.blocked_ids.append(chat_id)
         else:
             report.failed += 1
         if delay:

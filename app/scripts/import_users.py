@@ -30,11 +30,19 @@ _USERNAME_MAX = 64
 _FIRST_NAME_MAX = 128
 _CHUNK_SIZE = 500
 
-_LINE_RE = re.compile(
-    r"^\s*(?:\d+\s*[.)]\s*)?(?P<name>.*?)\s*[—–-]+\s*id\s*:\s*(?P<id>\d+)\s*$",
+# Запись целиком: «12. @username — id: 123456789». Разбор идёт по сплошному
+# тексту (переносы строк схлопываются), потому что при копировании из чата и
+# вставке в терминал записи склеиваются в одну строку или рвутся пополам.
+# Имя не может содержать начало следующей записи («N. »): так потерянная
+# при вставке запись не «съедает» соседнюю.
+_RECORD_RE = re.compile(
+    r"(?<!\S)(?P<index>\d+)\s*[.)]\s+"
+    r"(?P<name>(?:(?!(?<=\s)\d+[.)]\s).)*?)"
+    r"\s*[—–-]+\s*id\s*:\s*(?P<id>\d+)",
     re.IGNORECASE,
 )
-_BARE_ID_RE = re.compile(r"^\s*(?:id\s*:?\s*)?(?P<id>\d{4,})\s*$", re.IGNORECASE)
+_BARE_ID_RE = re.compile(r"^(?:id\s*:?\s*)?(?P<id>\d{6,})$", re.IGNORECASE)
+_EXPECTED_TOTAL_RE = re.compile(r"Всего пользователей\s*:\s*(?P<count>\d+)", re.IGNORECASE)
 _NO_NAME_MARKER = "без имени"
 
 
@@ -50,6 +58,11 @@ class ParseResult:
     users: list[ImportedUser]
     unparsed_lines: list[str]
     duplicates: int
+    # Номера записей, которых нет в тексте между 1 и максимальным найденным
+    # (признак того, что часть списка потерялась при копировании).
+    missing_indices: list[int]
+    # Число из заголовка «Всего пользователей: N», если он есть в тексте.
+    expected_total: int | None = None
 
 
 def _split_display_name(display_name: str) -> tuple[str | None, str | None]:
@@ -63,35 +76,44 @@ def _split_display_name(display_name: str) -> tuple[str | None, str | None]:
 
 
 def parse_users_text(text: str) -> ParseResult:
+    flat = re.sub(r"\s+", " ", text)
+
     users: dict[int, ImportedUser] = {}
-    unparsed: list[str] = []
+    seen_indices: set[int] = set()
     duplicates = 0
 
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-
-        match = _LINE_RE.match(line)
-        if match is not None:
-            username, first_name = _split_display_name(match.group("name"))
-        else:
-            match = _BARE_ID_RE.match(line)
-            if match is None:
-                unparsed.append(line)
-                continue
-            username, first_name = None, None
-
+    for match in _RECORD_RE.finditer(flat):
         telegram_id = int(match.group("id"))
         if telegram_id <= 0:
-            unparsed.append(line)
             continue
+        seen_indices.add(int(match.group("index")))
         if telegram_id in users:
             duplicates += 1
             continue
+        username, first_name = _split_display_name(match.group("name"))
         users[telegram_id] = ImportedUser(telegram_id, username, first_name)
 
-    return ParseResult(list(users.values()), unparsed, duplicates)
+    # Всё, что не вошло в записи: заголовок, мусор и - отдельно - голые id.
+    leftovers = [part.strip() for part in _RECORD_RE.sub("\n", flat).split("\n")]
+    unparsed: list[str] = []
+    for fragment in leftovers:
+        if not fragment:
+            continue
+        bare = _BARE_ID_RE.match(fragment)
+        if bare is not None:
+            users.setdefault(int(bare.group("id")), ImportedUser(int(bare.group("id"))))
+        else:
+            unparsed.append(fragment)
+
+    missing = (
+        [i for i in range(1, max(seen_indices) + 1) if i not in seen_indices]
+        if seen_indices
+        else []
+    )
+    total_match = _EXPECTED_TOTAL_RE.search(flat)
+    expected_total = int(total_match.group("count")) if total_match else None
+
+    return ParseResult(list(users.values()), unparsed, duplicates, missing, expected_total)
 
 
 def _insert_ignoring_conflicts(session: AsyncSession, rows: list[dict]):
@@ -130,6 +152,7 @@ async def import_users(
                 "language": "ru",
                 "currency": "USD",
                 "notifications_enabled": True,
+                "language_chosen": True,  # остаются на русском, экран выбора языка не видят
                 "reported_as_new": mark_reported,
             }
             for u in chunk
@@ -142,16 +165,37 @@ async def import_users(
     return inserted, len(users) - inserted
 
 
+def _format_ranges(numbers: list[int]) -> str:
+    """[8, 9, 10, 15] -> '8-10, 15'."""
+    parts: list[str] = []
+    start = prev = numbers[0]
+    for n in numbers[1:] + [None]:
+        if n is not None and n == prev + 1:
+            prev = n
+            continue
+        parts.append(str(start) if start == prev else f"{start}-{prev}")
+        if n is not None:
+            start = prev = n
+    return ", ".join(parts)
+
+
 async def _run(path: Path, dry_run: bool, mark_reported: bool) -> int:
     parsed = parse_users_text(path.read_text(encoding="utf-8-sig"))
 
     print(f"Распознано пользователей: {len(parsed.users)}")
+    if parsed.expected_total is not None:
+        print(f"В заголовке файла указано: {parsed.expected_total}")
     if parsed.duplicates:
         print(f"Дубликатов в файле (пропущено): {parsed.duplicates}")
+    if parsed.missing_indices:
+        print(
+            f"⚠ Пропущены номера в списке ({len(parsed.missing_indices)}): "
+            f"{_format_ranges(parsed.missing_indices)} - эти записи не попали в файл."
+        )
     if parsed.unparsed_lines:
-        print(f"Не распознано строк: {len(parsed.unparsed_lines)}")
-        for line in parsed.unparsed_lines[:10]:
-            print(f"  ? {line}")
+        print(f"Нераспознанных фрагментов: {len(parsed.unparsed_lines)}")
+        for fragment in parsed.unparsed_lines[:10]:
+            print(f"  ? {fragment[:100]}")
 
     if dry_run:
         print("Режим --dry-run: в базу ничего не записано.")

@@ -1,7 +1,7 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.bot.texts import ru as t
+from app.i18n import t
 
 CB_MAIN_FIND_TICKET = "main_find_ticket"
 CB_MAIN_MY_SUBSCRIPTIONS = "main_my_subscriptions"

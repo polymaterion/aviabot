@@ -4,6 +4,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.i18n import t
+
 
 @dataclass(slots=True, frozen=True)
 class Airline:
@@ -42,7 +44,7 @@ class AirlineService:
         """Возвращает 'флаг Название' если код известен, иначе исходную
         строку (или заглушку, если её нет вовсе)."""
         if not iata_or_name:
-            return "Авиакомпания уточняется"
+            return t.AIRLINE_UNKNOWN
         airline = self.get(iata_or_name)
         if airline is not None:
             return f"{airline.flag} {airline.name}"

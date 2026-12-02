@@ -10,7 +10,7 @@ from app.database.repositories.flight_repository import FlightRepository
 from app.providers.base import FlightProvider, FlightResult
 from app.providers.travelpayouts.client import TravelpayoutsAPIError
 from app.services.search_cache import SearchCache
-from app.services.search_key import SearchParams, build_cache_key
+from app.services.search_key import SearchParams, build_search_key
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,15 @@ class SearchService:
         self._cache = cache
 
     async def search(self, params: SearchParams) -> list[FlightResult]:
-        cache_key = build_cache_key(params)
+        """Возвращает результаты БЕЗ фильтра по бюджету.
+
+        max_price намеренно не передаётся провайдеру: бюджет применяет
+        вызывающий код (поиск в боте, мониторинг подписок). Иначе провайдер
+        отсёк бы дорогие билеты заранее, и пользователь вместо подсказки
+        «самый дешёвый билет стоит X, вы ищете до Y» увидел бы просто
+        «ничего не найдено».
+        """
+        cache_key = build_search_key(params)
         cached = self._cache.get(cache_key)
         if cached is not None:
             logger.info("search_cache_hit", extra={"cache_key": cache_key})
@@ -48,7 +56,6 @@ class SearchService:
                 flexible=params.flexible,
                 currency=params.currency,
                 direct_only=params.direct_only,
-                max_price=params.max_price,
             )
         except TravelpayoutsAPIError as exc:
             logger.error("search_provider_error", extra={"error": str(exc)})

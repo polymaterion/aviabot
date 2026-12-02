@@ -3,7 +3,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.bot.keyboards.carousel import build_carousel_keyboard
 from app.bot.keyboards.main import back_to_menu_button
-from app.bot.texts import ru as t
+from app.i18n import t
 
 SCREEN_SUBSCRIPTIONS = "subscriptions"
 
