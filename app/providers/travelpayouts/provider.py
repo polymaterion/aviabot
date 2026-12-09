@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import date, timedelta
 from typing import Optional
 
 from app.providers.base import FlightProvider, FlightResult
@@ -11,6 +11,49 @@ from app.providers.travelpayouts.parser import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+MAX_FLEXIBLE_PROBES = 14
+
+
+def pick_probe_dates(
+    start: date, end: date, max_probes: int = MAX_FLEXIBLE_PROBES
+) -> list[date]:
+    """Какие дни периода опрашивать при гибких датах.
+
+    Период короче лимита - каждый день. Длиннее - max_probes дней, равномерно
+    по всему периоду, включая первый и последний (раньше шли подряд с шагом и
+    хвост периода не проверялся вовсе)."""
+    span = (end - start).days + 1
+    if span <= 0:
+        return []
+    if span <= max_probes:
+        return [start + timedelta(days=i) for i in range(span)]
+    return [
+        start + timedelta(days=round(i * (span - 1) / (max_probes - 1)))
+        for i in range(max_probes)
+    ]
+
+
+def pick_probe_pairs(
+    departures: list[date],
+    returns: list[Optional[date]],
+    max_probes: int = MAX_FLEXIBLE_PROBES,
+) -> list[tuple[date, Optional[date]]]:
+    """Пары (вылет, возвращение) для опроса при гибких датах.
+
+    Возвращение раньше вылета не бывает - такие пары отбрасываются. Если пар
+    больше лимита, берём max_probes штук равномерно по всему списку (первая и
+    последняя пары входят): запросов к провайдеру столько же, сколько и раньше."""
+    pairs = [(d, r) for d in departures for r in returns if r is None or r >= d]
+    if len(pairs) <= max_probes:
+        return pairs
+    return [pairs[round(i * (len(pairs) - 1) / (max_probes - 1))] for i in range(max_probes)]
+
+
+# Когда гибкими бывают и вылет, и возвращение, каждую ось сначала сжимаем до
+# этого числа дней, иначе пар было бы слишком много (14 x 14).
+MAX_PROBES_PER_AXIS = 7
 
 
 class TravelpayoutsProvider(FlightProvider):
@@ -54,6 +97,9 @@ class TravelpayoutsProvider(FlightProvider):
                     destination=destination,
                     departure_date_from=departure_date_from,
                     departure_date_to=departure_date_to,
+                    return_date=return_date,
+                    return_date_from=return_date_from,
+                    return_date_to=return_date_to,
                     currency=currency,
                     direct_only=direct_only,
                 )
@@ -105,25 +151,40 @@ class TravelpayoutsProvider(FlightProvider):
         departure_date_to: Optional[date],
         currency: str,
         direct_only: bool,
+        return_date: Optional[date] = None,
+        return_date_from: Optional[date] = None,
+        return_date_to: Optional[date] = None,
     ) -> list[FlightResult]:
-        """Для гибких дат выполняем поиск по точным датам в пределах диапазона
-        и объединяем результаты. Диапазон ограничивается разумным числом
-        запросов, чтобы не перегружать API."""
+        """Для гибких дат выполняем поиск по точным датам в пределах периода
+        и объединяем результаты. Число запросов ограничено, чтобы не
+        перегружать API. Если нужен обратный билет, опрашиваем пары
+        «день вылета + день возвращения», а не только день вылета."""
         if departure_date_from is None or departure_date_to is None:
             return []
 
-        max_days_to_probe = 14
-        span_days = (departure_date_to - departure_date_from).days + 1
-        step = max(1, span_days // max_days_to_probe)
+        # Прошедшие дни периода не опрашиваем: по ним билетов не бывает.
+        start = max(departure_date_from, date.today())
+
+        returns: list[Optional[date]]
+        if return_date_from is not None and return_date_to is not None:
+            returns = list(
+                pick_probe_dates(max(return_date_from, start), return_date_to, MAX_PROBES_PER_AXIS)
+            )
+            departures = pick_probe_dates(start, departure_date_to, MAX_PROBES_PER_AXIS)
+        elif return_date is not None:
+            returns = [return_date]
+            departures = pick_probe_dates(start, departure_date_to)
+        else:
+            returns = [None]
+            departures = pick_probe_dates(start, departure_date_to)
 
         all_results: list[FlightResult] = []
-        current = departure_date_from
-        probed = 0
-        while current <= departure_date_to and probed < max_days_to_probe:
+        for departure, back in pick_probe_pairs(departures, returns):
             payload = await self._client.search_prices_for_dates(
                 origin=origin,
                 destination=destination,
-                departure_at=current,
+                departure_at=departure,
+                return_at=back,
                 currency=currency,
                 direct=direct_only,
             )
@@ -136,7 +197,5 @@ class TravelpayoutsProvider(FlightProvider):
                     affiliate_link_builder=self._affiliate_link_builder,
                 )
             )
-            current = current.fromordinal(current.toordinal() + step)
-            probed += 1
 
         return all_results

@@ -121,17 +121,3 @@ async def clear_state_keep_screen(state: FSMContext) -> None:
     old_screen_id = (await state.get_data()).get("screen_message_id")
     await state.clear()
     await state.update_data(screen_message_id=old_screen_id)
-
-
-async def start_screen(
-    *,
-    bot: Bot,
-    state: FSMContext,
-    chat_id: int,
-    caption: str,
-    reply_markup: InlineKeyboardMarkup | None = None,
-) -> None:
-    """Первый показ экрана в разговоре (например, /start) - всегда новое
-    сообщение, старого экрана ещё нет."""
-    await state.update_data(screen_message_id=None)
-    await show_screen(bot=bot, state=state, chat_id=chat_id, caption=caption, reply_markup=reply_markup)

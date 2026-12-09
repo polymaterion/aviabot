@@ -20,6 +20,7 @@ from app.services.alerting import MonitoringHealth
 from app.services.notification_service import NotificationService
 from app.services.search_key import SearchParams, build_search_key
 from app.services.search_service import FlightSearchError
+from app.services.subscription_service import utc_today
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,13 @@ async def run_monitoring_cycle(bot: Bot, services: Services, storage: BaseStorag
     """
     async with get_session() as session:
         repo = SubscriptionRepository(session)
+
+        # Сначала завершаем подписки с прошедшей датой вылета: по ним нечего
+        # искать, а запросы к провайдеру стоят времени и лимитов.
+        expired = await repo.expire_past(utc_today())
+        if expired:
+            logger.info("subscriptions_expired", extra={"count": expired})
+
         active_subscriptions = await repo.list_active()
 
         if not active_subscriptions:

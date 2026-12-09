@@ -22,6 +22,7 @@ from app.services.affiliate_service import AffiliateService
 from app.services.airport_service import AirportService
 from app.i18n import use_language
 from app.services.date_service import format_date_ru
+from app.services.formatting import format_price
 
 logger = logging.getLogger(__name__)
 
@@ -221,19 +222,19 @@ class NotificationService:
 
         if notification_type == NotificationType.NEW_FLIGHT:
             text = t.NOTIFY_NEW_FLIGHT.format(
-                origin=origin_name, destination=destination_name, date=date_str, price=price, currency=currency
+                origin=origin_name, destination=destination_name, date=date_str, price=format_price(price), currency=currency
             )
         elif notification_type == NotificationType.PRICE_DROP:
             text = t.NOTIFY_PRICE_DROP.format(
                 origin=origin_name,
                 destination=destination_name,
                 date=date_str,
-                old_price=previous_price,
-                new_price=price,
+                old_price=format_price(previous_price) if previous_price is not None else "",
+                new_price=format_price(price),
                 currency=currency,
             )
         else:
             text = t.NOTIFY_FLIGHT_BACK.format(
-                origin=origin_name, destination=destination_name, date=date_str, price=price, currency=currency
+                origin=origin_name, destination=destination_name, date=date_str, price=format_price(price), currency=currency
             )
         return text, self._buy_button(flight)

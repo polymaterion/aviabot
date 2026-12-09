@@ -70,8 +70,10 @@ class CityService:
         ]
         self._by_iata = {c.iata: c for c in self._cities}
 
-    def reload(self) -> None:
-        self._load()
+    def display_names(self) -> list[str]:
+        """Названия всех городов на языке пользователя - для подсказки
+        «Сейчас доступны: ...» в сообщении «город не найден»."""
+        return [c.display_name for c in self._cities]
 
     def get_by_iata(self, iata: str) -> City | None:
         return self._by_iata.get(iata.upper())

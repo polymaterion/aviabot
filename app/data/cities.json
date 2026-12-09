@@ -5,7 +5,11 @@
     "country": "Туркменистан",
     "country_tk": "Türkmenistan",
     "iata": "ASB",
-    "aliases": ["Ashgabat", "Ашхабат", "Ashkhabad"],
+    "aliases": [
+      "Ashgabat",
+      "Ашхабат",
+      "Ashkhabad"
+    ],
     "category": "turkmenistan",
     "show_in_buttons": true
   },
@@ -15,7 +19,11 @@
     "country": "Туркменистан",
     "country_tk": "Türkmenistan",
     "iata": "CRZ",
-    "aliases": ["Turkmenabat", "Чарджоу", "Charjew"],
+    "aliases": [
+      "Turkmenabat",
+      "Чарджоу",
+      "Charjew"
+    ],
     "category": "turkmenistan",
     "show_in_buttons": true
   },
@@ -25,7 +33,9 @@
     "country": "Туркменистан",
     "country_tk": "Türkmenistan",
     "iata": "MYP",
-    "aliases": ["Mary"],
+    "aliases": [
+      "Mary"
+    ],
     "category": "turkmenistan",
     "show_in_buttons": false
   },
@@ -35,7 +45,10 @@
     "country": "Туркменистан",
     "country_tk": "Türkmenistan",
     "iata": "TAZ",
-    "aliases": ["Dashoguz", "Дашховуз"],
+    "aliases": [
+      "Dashoguz",
+      "Дашховуз"
+    ],
     "category": "turkmenistan",
     "show_in_buttons": false
   },
@@ -45,7 +58,11 @@
     "country": "Туркменистан",
     "country_tk": "Türkmenistan",
     "iata": "KRW",
-    "aliases": ["Turkmenbashi", "Красноводск", "Krasnovodsk"],
+    "aliases": [
+      "Turkmenbashi",
+      "Красноводск",
+      "Krasnovodsk"
+    ],
     "category": "turkmenistan",
     "show_in_buttons": false
   },
@@ -55,7 +72,11 @@
     "country": "Туркменистан",
     "country_tk": "Türkmenistan",
     "iata": "NBD",
-    "aliases": ["Balkanabat", "Небит-Даг", "Nebit-Dag"],
+    "aliases": [
+      "Balkanabat",
+      "Небит-Даг",
+      "Nebit-Dag"
+    ],
     "category": "turkmenistan",
     "show_in_buttons": false
   },
@@ -65,7 +86,9 @@
     "country": "Турция",
     "country_tk": "Türkiýe",
     "iata": "IST",
-    "aliases": ["Istanbul"],
+    "aliases": [
+      "Istanbul"
+    ],
     "category": "turkmenistan_airlines_destination",
     "show_in_buttons": true
   },
@@ -75,7 +98,9 @@
     "country": "ОАЭ",
     "country_tk": "BAE",
     "iata": "DXB",
-    "aliases": ["Dubai"],
+    "aliases": [
+      "Dubai"
+    ],
     "category": "turkmenistan_airlines_destination",
     "show_in_buttons": true
   },
@@ -85,7 +110,9 @@
     "country": "ОАЭ",
     "country_tk": "BAE",
     "iata": "AUH",
-    "aliases": ["Abu Dhabi"],
+    "aliases": [
+      "Abu Dhabi"
+    ],
     "category": "turkmenistan_airlines_destination",
     "show_in_buttons": false
   },
@@ -95,7 +122,11 @@
     "country": "Индия",
     "country_tk": "Hindistan",
     "iata": "DEL",
-    "aliases": ["Delhi", "New Delhi", "Нью-Дели"],
+    "aliases": [
+      "Delhi",
+      "New Delhi",
+      "Нью-Дели"
+    ],
     "category": "turkmenistan_airlines_destination",
     "show_in_buttons": false
   },
@@ -105,7 +136,9 @@
     "country": "Китай",
     "country_tk": "Hytaý",
     "iata": "BJS",
-    "aliases": ["Beijing"],
+    "aliases": [
+      "Beijing"
+    ],
     "category": "turkmenistan_airlines_destination",
     "show_in_buttons": false
   },
@@ -115,7 +148,9 @@
     "country": "Германия",
     "country_tk": "Germaniýa",
     "iata": "FRA",
-    "aliases": ["Frankfurt"],
+    "aliases": [
+      "Frankfurt"
+    ],
     "category": "turkmenistan_airlines_destination",
     "show_in_buttons": false
   },
@@ -125,7 +160,9 @@
     "country": "Великобритания",
     "country_tk": "Beýik Britaniýa",
     "iata": "LON",
-    "aliases": ["London"],
+    "aliases": [
+      "London"
+    ],
     "category": "turkmenistan_airlines_destination",
     "show_in_buttons": false
   },
@@ -135,7 +172,9 @@
     "country": "Россия",
     "country_tk": "Russiýa",
     "iata": "MOW",
-    "aliases": ["Moscow"],
+    "aliases": [
+      "Moscow"
+    ],
     "category": "popular_transit",
     "show_in_buttons": true
   },
@@ -145,7 +184,9 @@
     "country": "Россия",
     "country_tk": "Russiýa",
     "iata": "KZN",
-    "aliases": ["Kazan"],
+    "aliases": [
+      "Kazan"
+    ],
     "category": "popular_transit",
     "show_in_buttons": true
   },
@@ -155,7 +196,11 @@
     "country": "Россия",
     "country_tk": "Russiýa",
     "iata": "LED",
-    "aliases": ["Saint Petersburg", "Питер", "St Petersburg"],
+    "aliases": [
+      "Saint Petersburg",
+      "Питер",
+      "St Petersburg"
+    ],
     "category": "popular_transit",
     "show_in_buttons": false
   },
@@ -165,7 +210,9 @@
     "country": "Россия",
     "country_tk": "Russiýa",
     "iata": "SVX",
-    "aliases": ["Yekaterinburg"],
+    "aliases": [
+      "Yekaterinburg"
+    ],
     "category": "popular_transit",
     "show_in_buttons": false
   },
@@ -175,7 +222,9 @@
     "country": "Узбекистан",
     "country_tk": "Özbegistan",
     "iata": "TAS",
-    "aliases": ["Tashkent"],
+    "aliases": [
+      "Tashkent"
+    ],
     "category": "popular_transit",
     "show_in_buttons": true
   },
@@ -185,7 +234,9 @@
     "country": "Узбекистан",
     "country_tk": "Özbegistan",
     "iata": "SKD",
-    "aliases": ["Samarkand"],
+    "aliases": [
+      "Samarkand"
+    ],
     "category": "popular_transit",
     "show_in_buttons": false
   },
@@ -195,7 +246,9 @@
     "country": "Азербайджан",
     "country_tk": "Azerbaýjan",
     "iata": "GYD",
-    "aliases": ["Baku"],
+    "aliases": [
+      "Baku"
+    ],
     "category": "popular_transit",
     "show_in_buttons": false
   },
@@ -205,7 +258,173 @@
     "country": "Казахстан",
     "country_tk": "Gazagystan",
     "iata": "ALA",
-    "aliases": ["Almaty"],
+    "aliases": [
+      "Almaty"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Анкара",
+    "name_tk": "Ankara",
+    "country": "Турция",
+    "country_tk": "Türkiýe",
+    "iata": "ESB",
+    "aliases": [
+      "Ankara"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Измир",
+    "name_tk": "Izmir",
+    "country": "Турция",
+    "country_tk": "Türkiýe",
+    "iata": "ADB",
+    "aliases": [
+      "Izmir"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Анталья",
+    "name_tk": "Antalýa",
+    "country": "Турция",
+    "country_tk": "Türkiýe",
+    "iata": "AYT",
+    "aliases": [
+      "Antalya"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Шарджа",
+    "name_tk": "Şarja",
+    "country": "ОАЭ",
+    "country_tk": "BAE",
+    "iata": "SHJ",
+    "aliases": [
+      "Sharjah"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Мумбаи",
+    "name_tk": "Mumbaý",
+    "country": "Индия",
+    "country_tk": "Hindistan",
+    "iata": "BOM",
+    "aliases": [
+      "Mumbai",
+      "Bombay",
+      "Бомбей"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Сочи",
+    "name_tk": "Soçi",
+    "country": "Россия",
+    "country_tk": "Russiýa",
+    "iata": "AER",
+    "aliases": [
+      "Sochi"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Новосибирск",
+    "name_tk": "Nowosibirsk",
+    "country": "Россия",
+    "country_tk": "Russiýa",
+    "iata": "OVB",
+    "aliases": [
+      "Novosibirsk"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Ростов-на-Дону",
+    "name_tk": "Rostow-na-Donu",
+    "country": "Россия",
+    "country_tk": "Russiýa",
+    "iata": "ROV",
+    "aliases": [
+      "Rostov",
+      "Rostov-on-Don",
+      "Ростов"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Уфа",
+    "name_tk": "Ufa",
+    "country": "Россия",
+    "country_tk": "Russiýa",
+    "iata": "UFA",
+    "aliases": [
+      "Ufa"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Нижний Новгород",
+    "name_tk": "Nižniý Novgorod",
+    "country": "Россия",
+    "country_tk": "Russiýa",
+    "iata": "GOJ",
+    "aliases": [
+      "Nizhny Novgorod",
+      "Nizhniy Novgorod",
+      "Н. Новгород"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Бухара",
+    "name_tk": "Buhara",
+    "country": "Узбекистан",
+    "country_tk": "Özbegistan",
+    "iata": "BHK",
+    "aliases": [
+      "Bukhara"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Астана",
+    "name_tk": "Astana",
+    "country": "Казахстан",
+    "country_tk": "Gazagystan",
+    "iata": "NQZ",
+    "aliases": [
+      "Astana",
+      "Nur-Sultan",
+      "Нур-Султан"
+    ],
+    "category": "popular_transit",
+    "show_in_buttons": false
+  },
+  {
+    "name": "Тбилиси",
+    "name_tk": "Tbilisi",
+    "country": "Грузия",
+    "country_tk": "Gruziýa",
+    "iata": "TBS",
+    "aliases": [
+      "Tbilisi"
+    ],
     "category": "popular_transit",
     "show_in_buttons": false
   }

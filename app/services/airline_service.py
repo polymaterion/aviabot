@@ -32,9 +32,6 @@ class AirlineService:
             for item in raw
         }
 
-    def reload(self) -> None:
-        self._load()
-
     def get(self, iata_or_name: str | None) -> Airline | None:
         if not iata_or_name:
             return None

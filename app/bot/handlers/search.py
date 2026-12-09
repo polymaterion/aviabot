@@ -51,10 +51,12 @@ from app.bot.states.search import SearchState
 from app.i18n import t
 from app.database.models import User
 from app.database.repositories.flight_repository import FlightRepository
+from app.services.formatting import format_price
 from app.services.date_service import (
     DateInPastError,
     DateParseError,
     DateRangeOrderError,
+    date_examples,
     format_date_ru,
     parse_date_range,
     parse_exact_date,
@@ -112,6 +114,12 @@ async def cancel_search(callback: CallbackQuery, state: FSMContext) -> None:
 # --- Origin / destination selection ---
 
 
+def _city_not_found_text(services: Services) -> str:
+    """«Такого города нет» + список доступных: их ограниченное число, и человеку
+    проще выбрать из списка, чем гадать с написанием."""
+    return t.CITY_NOT_FOUND.format(cities=", ".join(services.city_service.display_names()))
+
+
 @router.callback_query(F.data.startswith(f"{CB_CITY_PREFIX}:"))
 async def city_selected(callback: CallbackQuery, state: FSMContext, services: Services) -> None:
     _, step, iata = callback.data.split(":")
@@ -119,7 +127,7 @@ async def city_selected(callback: CallbackQuery, state: FSMContext, services: Se
     await callback.answer()
 
     if city is None:
-        await update_screen(callback=callback, state=state, caption=t.CITY_NOT_FOUND, reply_markup=cancel_only_keyboard())
+        await update_screen(callback=callback, state=state, caption=_city_not_found_text(services), reply_markup=cancel_only_keyboard())
         return
 
     if step == "origin":
@@ -161,7 +169,7 @@ async def manual_city_input(message, state: FSMContext, services: Services) -> N
 
     matches = services.city_service.search(message.text or "", exclude_iata=exclude_iata)
     if not matches:
-        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.CITY_NOT_FOUND, reply_markup=cancel_only_keyboard())
+        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=_city_not_found_text(services), reply_markup=cancel_only_keyboard())
         return
 
     if len(matches) == 1:
@@ -183,7 +191,7 @@ async def manual_city_input(message, state: FSMContext, services: Services) -> N
 async def _apply_city_choice(message, state: FSMContext, step: str, iata: str, services: Services) -> None:
     city = services.city_service.get_by_iata(iata)
     if city is None:
-        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.CITY_NOT_FOUND, reply_markup=cancel_only_keyboard())
+        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=_city_not_found_text(services), reply_markup=cancel_only_keyboard())
         return
 
     if step == "origin":
@@ -217,7 +225,7 @@ async def choose_exact_date(callback: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(flexible=False)
     await state.set_state(SearchState.waiting_departure_date)
     await callback.answer()
-    await update_screen(callback=callback, state=state, caption=t.ASK_EXACT_DEPARTURE_DATE, reply_markup=cancel_only_keyboard())
+    await update_screen(callback=callback, state=state, caption=t.ASK_EXACT_DEPARTURE_DATE.format(**date_examples()), reply_markup=cancel_only_keyboard())
 
 
 @router.callback_query(F.data == CB_DATE_FLEXIBLE)
@@ -225,7 +233,7 @@ async def choose_flexible_date(callback: CallbackQuery, state: FSMContext) -> No
     await state.update_data(flexible=True)
     await state.set_state(SearchState.waiting_departure_range)
     await callback.answer()
-    await update_screen(callback=callback, state=state, caption=t.ASK_FLEXIBLE_DEPARTURE_RANGE, reply_markup=cancel_only_keyboard())
+    await update_screen(callback=callback, state=state, caption=t.ASK_FLEXIBLE_DEPARTURE_RANGE.format(**date_examples()), reply_markup=cancel_only_keyboard())
 
 
 @router.message(SearchState.waiting_departure_date)
@@ -236,7 +244,7 @@ async def departure_date_entered(message, state: FSMContext) -> None:
         await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_IN_PAST_ERROR, reply_markup=cancel_only_keyboard())
         return
     except DateParseError:
-        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_PARSE_ERROR, reply_markup=cancel_only_keyboard())
+        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_PARSE_ERROR.format(**date_examples()), reply_markup=cancel_only_keyboard())
         return
 
     await state.update_data(departure_date=parsed.isoformat())
@@ -264,7 +272,7 @@ async def departure_range_entered(message, state: FSMContext) -> None:
         return
     except DateParseError:
         await show_screen(
-            bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_RANGE_PARSE_ERROR, reply_markup=cancel_only_keyboard()
+            bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_RANGE_PARSE_ERROR.format(**date_examples()), reply_markup=cancel_only_keyboard()
         )
         return
 
@@ -299,10 +307,10 @@ async def round_trip_yes(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()
     if data.get("flexible"):
         await state.set_state(SearchState.waiting_return_range)
-        await update_screen(callback=callback, state=state, caption=t.ASK_FLEXIBLE_RETURN_RANGE, reply_markup=cancel_only_keyboard())
+        await update_screen(callback=callback, state=state, caption=t.ASK_FLEXIBLE_RETURN_RANGE.format(**date_examples()), reply_markup=cancel_only_keyboard())
     else:
         await state.set_state(SearchState.waiting_return_date)
-        await update_screen(callback=callback, state=state, caption=t.ASK_EXACT_RETURN_DATE, reply_markup=cancel_only_keyboard())
+        await update_screen(callback=callback, state=state, caption=t.ASK_EXACT_RETURN_DATE.format(**date_examples()), reply_markup=cancel_only_keyboard())
 
 
 @router.callback_query(F.data == CB_BACK, SearchState.waiting_round_trip)
@@ -311,10 +319,10 @@ async def back_from_round_trip(callback: CallbackQuery, state: FSMContext) -> No
     await callback.answer()
     if data.get("flexible"):
         await state.set_state(SearchState.waiting_departure_range)
-        await update_screen(callback=callback, state=state, caption=t.ASK_FLEXIBLE_DEPARTURE_RANGE, reply_markup=cancel_only_keyboard())
+        await update_screen(callback=callback, state=state, caption=t.ASK_FLEXIBLE_DEPARTURE_RANGE.format(**date_examples()), reply_markup=cancel_only_keyboard())
     else:
         await state.set_state(SearchState.waiting_departure_date)
-        await update_screen(callback=callback, state=state, caption=t.ASK_EXACT_DEPARTURE_DATE, reply_markup=cancel_only_keyboard())
+        await update_screen(callback=callback, state=state, caption=t.ASK_EXACT_DEPARTURE_DATE.format(**date_examples()), reply_markup=cancel_only_keyboard())
 
 
 @router.message(SearchState.waiting_return_date)
@@ -328,7 +336,7 @@ async def return_date_entered(message, state: FSMContext) -> None:
         await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_IN_PAST_ERROR, reply_markup=cancel_only_keyboard())
         return
     except DateParseError:
-        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_PARSE_ERROR, reply_markup=cancel_only_keyboard())
+        await show_screen(bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_PARSE_ERROR.format(**date_examples()), reply_markup=cancel_only_keyboard())
         return
 
     try:
@@ -364,7 +372,7 @@ async def return_range_entered(message, state: FSMContext) -> None:
         return
     except DateParseError:
         await show_screen(
-            bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_RANGE_PARSE_ERROR, reply_markup=cancel_only_keyboard()
+            bot=message.bot, state=state, chat_id=message.chat.id, caption=t.DATE_RANGE_PARSE_ERROR.format(**date_examples()), reply_markup=cancel_only_keyboard()
         )
         return
 
@@ -531,7 +539,7 @@ async def _run_search(callback: CallbackQuery, state: FSMContext, user: User, se
             state=state,
             chat_id=chat_id,
             caption=t.OVER_BUDGET_RESULTS.format(
-                cheapest_price=f"{cheapest.price:.0f}", currency=cheapest.currency
+                cheapest_price=format_price(cheapest.price), currency=cheapest.currency
             ),
             reply_markup=over_budget_keyboard(),
         )

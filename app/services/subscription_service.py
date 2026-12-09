@@ -1,10 +1,19 @@
 from __future__ import annotations
 
+from datetime import date, datetime, timezone
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.models import Subscription, SubscriptionStatus
 from app.database.repositories.subscription_repository import SubscriptionRepository
 from app.services.search_key import SearchParams, build_search_key
+
+
+def utc_today() -> date:
+    """«Сегодня» для сроков подписок. UTC, а не локальное время сервера: результат
+    не зависит от часового пояса контейнера. Для Туркменистана (UTC+5) подписка
+    завершается в 05:00 по местному времени на следующий день после вылета."""
+    return datetime.now(timezone.utc).date()
 
 
 class SubscriptionService:
@@ -21,14 +30,12 @@ class SubscriptionService:
         initial_flight_id: int | None = None,
     ) -> Subscription:
         """Создаёт подписку (п.28 ТЗ), избегая дублей (п.45 ТЗ):
-        если у пользователя уже есть активная/приостановленная подписка с
+        если у пользователя уже есть активная подписка с
         тем же search_key, она возвращается вместо создания новой."""
         search_key = build_search_key(params)
 
         duplicate = await self._repo.find_duplicate(user_id, search_key)
         if duplicate is not None:
-            if duplicate.status == SubscriptionStatus.PAUSED:
-                await self._repo.set_status(duplicate, SubscriptionStatus.ACTIVE)
             return duplicate
 
         subscription = Subscription(
@@ -53,9 +60,15 @@ class SubscriptionService:
         )
         return await self._repo.create(subscription)
 
-    async def list_for_user(self, user_id: int) -> list[Subscription]:
+    async def list_for_user(
+        self, user_id: int, today: date | None = None
+    ) -> list[Subscription]:
+        # Подписки с прошедшей датой вылета не показываем, даже если фоновая
+        # задача ещё не успела пометить их завершёнными.
         return await self._repo.list_for_user(
-            user_id, statuses=[SubscriptionStatus.ACTIVE, SubscriptionStatus.PAUSED]
+            user_id,
+            statuses=[SubscriptionStatus.ACTIVE],
+            not_past_on=today or utc_today(),
         )
 
     async def delete(self, subscription: Subscription) -> None:

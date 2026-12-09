@@ -1,0 +1,718 @@
+// PETEKLI · TÜRKMEN TEKSTLERI — REDAKTIRLEMEK ÜÇIN (ČERNOWIK)
+//
+// Как редактировать (для носителя языка):
+//   * Каждый текст начинается со строки «### КЛЮЧ» и идёт до следующего «###».
+//     Ключ (слова капсом) не менять.
+//   * Строки с «//» - комментарии. Строки «// RU:» - русский оригинал для
+//     справки, их менять не нужно: бот их не читает.
+//   * Правьте только текст под строкой «### КЛЮЧ». Переносы строк и пустые
+//     строки - как вы их поставите.
+//   * {слова_в_фигурных_скобках} не менять: бот подставляет в них город, цену,
+//     дату. Они должны остаться в тексте, их можно переставлять.
+//   * Не используйте символы < > & (бот отправляет текст как HTML).
+//   * Один текст - не длиннее 1000 символов.
+//   * Названия кнопок (BTN_...) короткие: они должны помещаться на кнопке.
+//   * Petekli - название сервиса, не переводится.
+//   * Готовый файл верните целиком: его кладут вместо app/bot/texts/tk.txt.
+
+// --- Baş menýu / başlangyç ---
+
+// RU: ✈️ Petekli — авиабилеты в Туркменистан и из него
+// RU:
+// RU: Нахожу выгодные рейсы и слежу за ценой: напишу, как только появится подходящий билет.
+// RU:
+// RU: С чего начнём?
+### WELCOME
+✈️ Petekli — Türkmenistana we Türkmenistandan awiabiletler
+
+Amatly petekleri tapyp, bahasyna gözegçilik edýärin, laýyk petek peýda bolanda habar bererin.
+
+Nämeden başlarys?
+
+// RU: ✈️ Petekli
+// RU:
+// RU: Ищите билеты или следите за ценой — я сообщу, когда она снизится.
+// RU:
+// RU: Что делаем?
+### MAIN_MENU
+✈️ Petekli
+
+Petek gözläň ýa-da bahasyna syn ediň, baha arzanlanda habar bererin.
+
+Näme ederis?
+
+// RU: 🔎 Найти билет
+### BTN_FIND_TICKET
+🔎 Petek tapmak
+
+// RU: 🔔 Мои подписки
+### BTN_MY_SUBSCRIPTIONS
+🔔 Ýazylmalarym
+
+// RU: ⚙️ Настройки
+### BTN_SETTINGS
+⚙️ Sazlamalar
+
+// RU: ❓ Помощь
+### BTN_HELP
+❓ Kömek
+
+// RU: ⬅️ Назад
+### BTN_BACK
+⬅️ Yza
+
+// RU: ❌ Отмена
+### BTN_CANCEL
+❌ Ýatyr
+
+// RU: ⬅️ В главное меню
+### BTN_MAIN_MENU
+⬅️ Baş menýu
+
+// RU: 🌎 Другой город
+### BTN_OTHER_CITY
+🌎 Başga şäher
+
+
+// --- Gözleg: şäherler ---
+
+// RU: 🛫 Откуда летите?
+// RU:
+// RU: Выберите город или напишите свой.
+### ASK_ORIGIN
+🛫 Nireden uçýarsyňyz?
+
+Şäheri saýlaň ýa-da özüňiziňkini ýazyň.
+
+// RU: 🛬 Куда летите?
+// RU:
+// RU: Выберите город или напишите свой.
+### ASK_DESTINATION
+🛬 Nirä uçýarsyňyz?
+
+Şäheri saýlaň ýa-da özüňiziňkini ýazyň.
+
+// RU: Напишите название города.
+### ASK_CITY_MANUAL
+Şäheriň adyny ýazyň.
+
+// RU: 😔 Такого города не нашлось.
+// RU:
+// RU: Проверьте написание или попробуйте по-английски, например Istanbul.
+// RU:
+// RU: Сейчас доступны: {cities}.
+// (сохранить: {cities})
+### CITY_NOT_FOUND
+😔 Beýle şäher tapylmady.
+
+Ýazylyşyny barlaň ýa-da iňlis dilinde ýazyp görüň, meselem Istanbul.
+
+Häzir elýeterli: {cities}.
+
+// RU: Уточните, какой город вы имели в виду:
+### CITY_CHOOSE_VARIANT
+Haýsy şäheri göz öňünde tutýandygyňyzy aýdyň:
+
+// --- Gözleg: seneler ---
+
+// {example_*} kod özi doldurýar (hemişe geljekdäki seneler).
+// RU: 📅 Когда летите?
+// RU:
+// RU: Выберите точную дату или период — тогда подберу лучшие дни.
+### ASK_DATE_TYPE
+📅 Haçan uçýarsyňyz?
+
+Takyk senäni ýa-da döwri saýlaň, iň gowy günleri saýlap bererin.
+
+// RU: 📅 Точная дата
+### BTN_EXACT_DATE
+📅 Takyk sene
+
+// RU: 🔄 Гибкие даты
+### BTN_FLEXIBLE_DATES
+🔄 Birnäçe seneler
+
+// RU: 📅 Дата вылета
+// RU:
+// RU: Напишите дату в формате ДД.ММ.ГГ
+// RU:
+// RU: Например: {example_date}
+// (сохранить: {example_date})
+### ASK_EXACT_DEPARTURE_DATE
+📅 Uçuş senesi
+
+Senäni GG.AA.ÝÝ formatynda ýazyň
+
+Meselem: {example_date}
+
+// RU: 📅 Период вылета
+// RU:
+// RU: Напишите две даты через дефис: ДД.ММ.ГГ-ДД.ММ.ГГ
+// RU:
+// RU: Например: {example_range}
+// (сохранить: {example_range})
+### ASK_FLEXIBLE_DEPARTURE_RANGE
+📅 Uçuş döwri
+
+Iki senäni defis arkaly ýazyň: GG.AA.ÝÝ-GG.AA.ÝÝ
+
+Meselem: {example_range}
+
+// RU: 📅 Дата возвращения
+// RU:
+// RU: Напишите дату в формате ДД.ММ.ГГ
+// RU:
+// RU: Например: {example_return}
+// (сохранить: {example_return})
+### ASK_EXACT_RETURN_DATE
+📅 Yzyna gaýdyş senesi
+
+Senäni GG.AA.ÝÝ formatynda ýazyň
+
+Meselem: {example_return}
+
+// RU: 📅 Период возвращения
+// RU:
+// RU: Напишите две даты через дефис: ДД.ММ.ГГ-ДД.ММ.ГГ
+// RU:
+// RU: Например: {example_return_range}
+// (сохранить: {example_return_range})
+### ASK_FLEXIBLE_RETURN_RANGE
+📅 Yzyna gaýdyş döwri
+
+Iki senäni defis arkaly ýazyň: GG.AA.ÝÝ-GG.AA.ÝÝ
+
+Meselem: {example_return_range}
+
+// RU: ⚠️ Не получилось разобрать дату.
+// RU:
+// RU: Напишите её в формате ДД.ММ.ГГ
+// RU:
+// RU: Например: {example_date}
+// (сохранить: {example_date})
+### DATE_PARSE_ERROR
+⚠️ Senä düşünip bolmady.
+
+Ony GG.AA.ÝÝ formatynda ýazyň
+
+Meselem: {example_date}
+
+// RU: ⚠️ Не получилось разобрать период.
+// RU:
+// RU: Напишите две даты через дефис: ДД.ММ.ГГ-ДД.ММ.ГГ
+// RU:
+// RU: Например: {example_range}
+// (сохранить: {example_range})
+### DATE_RANGE_PARSE_ERROR
+⚠️ Senä düşünip bolmady.
+
+Iki senäni defis arkaly ýazyň: GG.AA.ÝÝ-GG.AA.ÝÝ
+
+Meselem: {example_range}
+
+// RU: ⚠️ Эта дата уже прошла. Напишите другую.
+### DATE_IN_PAST_ERROR
+⚠️ Bu sene eýýäm geçdi. Başga sene ýazyň.
+
+// RU: ⚠️ Первая дата должна быть раньше второй. Попробуйте ещё раз.
+### DATE_RANGE_INVALID_ORDER_ERROR
+⚠️ Birinji sene ikinjisinden öň bolmaly. Gaýtadan synanyşyň.
+
+// RU: ⚠️ Возвращение не может быть раньше вылета. Напишите другую дату.
+### RETURN_DATE_CONFLICTS_WITH_DEPARTURE
+⚠️ Yzyna gaýdyş uçuşdan öň bolup bilmez. Başga sene ýazyň.
+
+
+// --- Gözleg: yzyna bilet ---
+
+// RU: 🔄 Нужен обратный билет?
+### ASK_ROUND_TRIP
+🔄 Yzyna gaýdyş bileti gerekmi?
+
+// RU: Да, туда и обратно
+### BTN_ROUND_TRIP_YES
+Hawa, gidiş-dolanyş
+
+// RU: Нет, только туда
+### BTN_ROUND_TRIP_NO
+Ýok, diňe gidiş
+
+
+// --- Gözleg: goşmaça parametrler ---
+
+// RU: ⚙️ Дополнительные параметры
+// RU:
+// RU: При желании ограничьте поиск или сразу нажмите «➡️ Искать».
+### ASK_FILTERS
+⚙️ Goşmaça parametrler
+
+Isleseňiz, gözleg filtrlerini goşuň ýa-da «➡️ Gözle» düwmesine basyň.
+
+// RU: 🛫 Только прямые
+### BTN_DIRECT_ONLY_OFF
+🛫 Diňe göni
+
+// RU: ✅ Только прямые
+### BTN_DIRECT_ONLY_ON
+✅ Diňe göni
+
+// RU: 💰 Максимальная цена
+### BTN_MAX_PRICE
+💰 Iň ýokary baha
+
+// RU: ➡️ Искать
+### BTN_SEARCH
+➡️ Gözle
+
+// RU: 💰 Максимальная цена
+// RU:
+// RU: Напишите сумму числом, например: 500
+// RU:
+// RU: Цены считаются в валюте из «⚙️ Настроек».
+### ASK_MAX_PRICE
+💰 Iň ýokary baha
+
+Summany san bilen ýazyň, meselem: 500
+
+Bahalar «⚙️ Sazlamalar» bölümindäki walýutada hasaplanýar.
+
+// RU: ⚠️ Напишите сумму числом больше нуля, например: 500
+### MAX_PRICE_INVALID
+⚠️ Summany noldan uly san bilen ýazyň, meselem: 500
+
+
+// --- Gözleg: ýerine ýetirilişi ---
+
+// RU: 🔎 Ищу билеты...
+// RU:
+// RU: Откуда: {origin}
+// RU: Куда: {destination}
+// RU: Дата: {date}
+// (сохранить: {date}, {destination}, {origin})
+### SEARCHING
+🔎 Biletleri gözleýärin...
+
+Nireden: {origin}
+Nirä: {destination}
+Sene: {date}
+
+// RU: ⚠️ Не получилось загрузить билеты — сервис с ценами не ответил.
+// RU:
+// RU: Попробуйте повторить поиск через пару минут.
+### SEARCH_API_ERROR
+⚠️ Biletleri ýükläp bolmady, baha hyzmaty jogap bermedi.
+
+Gözlegi bir-iki minutdan gaýtalap görüň.
+
+// RU: 😔 Подходящих билетов не нашлось.
+// RU:
+// RU: Можно изменить условия поиска или включить слежение — напишу, когда билеты появятся.
+### NO_RESULTS
+😔 Laýyk bilet tapylmady.
+
+Gözleg şertlerini üýtgedip ýa-da syn etmegi açyp bilersiňiz, biletler peýda bolanda habar bererin.
+
+// RU: 🔄 Изменить даты
+### BTN_CHANGE_DATES
+🔄 Seneleri üýtget
+
+// RU: 💰 Увеличить бюджет
+### BTN_INCREASE_BUDGET
+💰 Býudjeti artdyr
+
+// RU: 🛫 Разрешить пересадки
+### BTN_ALLOW_TRANSFERS
+🛫 Geçişlere rugsat ber
+
+// RU: 🔔 Сообщить, когда появятся
+### BTN_TRACK_DIRECTION
+🔔 Peýda bolanda habar ber
+
+// RU: 💰 В рамках вашего бюджета билетов сейчас нет.
+// RU:
+// RU: Самый дешёвый вариант: {cheapest_price} {currency}
+// RU:
+// RU: Включите слежение — напишу, когда появится билет дешевле.
+// (сохранить: {cheapest_price}, {currency})
+### OVER_BUDGET_RESULTS
+💰 Býudjetiňize laýyk bilet häzir ýok.
+
+Iň arzan wariant: {cheapest_price} {currency}
+
+Syn etmegi açyň, has arzan bilet peýda bolanda habar bererin.
+
+// --- Bilet kartoçkasy ---
+
+// RU: вылет {date} в {time}
+// (сохранить: {date}, {time})
+### FLIGHT_CARD_DEPARTURE
+uçuş {date} sagat {time}
+
+// RU: прилёт в {time}
+// (сохранить: {time})
+### FLIGHT_CARD_ARRIVAL
+inişi sagat {time}
+
+// RU: 🔁 С пересадкой
+### FLIGHT_CARD_HAS_TRANSFERS
+🔁 Geçiş bilen
+
+// RU: 💰 {price} {currency}
+// (сохранить: {currency}, {price})
+### FLIGHT_CARD_PRICE
+💰 {price} {currency}
+
+// RU: 🎫 Купить билет
+### BTN_BUY_TICKET
+🎫 Bilet satyn al
+
+// RU: 🔔 Следить за ценой
+### BTN_TRACK_PRICE
+🔔 Baha syn et
+
+
+// --- Ýazylmalar ---
+
+// RU: 🔔 Готово! Слежу за ценой и напишу, когда появится подходящий билет.
+### SUBSCRIPTION_TRACKING_STARTED
+🔔 Taýýar! Bahaga syn edýärin we laýyk bilet peýda bolanda habar bererin.
+
+// RU: ⚠️ Не получилось создать подписку. Попробуйте ещё раз чуть позже.
+### SUBSCRIPTION_CREATION_FAILED
+⚠️ Ýazylmany döredip bolmady. Biraz soňrak gaýtadan synanyşyň.
+
+// RU: Этот билет не найден. Запустите поиск заново.
+### FLIGHT_NOT_FOUND
+Bu bilet tapylmady. Gözlegi täzeden başlaň.
+
+// RU: 🔔 Подписок пока нет
+// RU:
+// RU: Найдите билет через «🔎 Найти билет» и нажмите «🔔 Следить за ценой» — я буду присылать уведомления, когда цена снизится или появится подходящий вариант.
+### MY_SUBSCRIPTIONS_EMPTY
+🔔 Entek ýazylma ýok
+
+«🔎 Bilet tapmak» arkaly bilet tapyp, «🔔 Baha syn et» düwmesine basyň — baha arzanlanda ýa-da laýyk wariant peýda bolanda size habar ibererin.
+
+// RU: ✏️ Изменить
+### BTN_EDIT
+✏️ Üýtget
+
+// RU: 🗑 Удалить
+### BTN_DELETE
+🗑 Poz
+
+// RU: 💰 Изменить максимальную цену
+### BTN_EDIT_MAX_PRICE
+💰 Iň ýokary bahany üýtget
+
+// RU: ♾️ Убрать ограничение цены
+### BTN_EDIT_REMOVE_MAX_PRICE
+♾️ Baha çäklendirmesini aýyr
+
+// RU: Напишите новую максимальную цену числом, например: 400
+### ASK_NEW_MAX_PRICE
+Täze iň ýokary bahany san bilen ýazyň, meselem: 400
+
+// RU: ✏️ Подписка обновлена.
+### SUBSCRIPTION_UPDATED
+✏️ Ýazylma täzelendi.
+
+// RU: 🗑 Подписка удалена.
+### SUBSCRIPTION_DELETED
+🗑 Ýazylma pozuldy.
+
+// RU: Эта подписка уже удалена или завершена.
+### SUBSCRIPTION_NOT_FOUND
+Bu ýazylma eýýäm pozulan ýa-da tamamlanan.
+
+
+// --- Habarlar ---
+
+// RU: ✈️ Нашёлся билет по вашей подписке
+// RU:
+// RU: {origin} ➜ {destination}
+// RU: {date}
+// RU:
+// RU: 💰 {price} {currency}
+// (сохранить: {currency}, {date}, {destination}, {origin}, {price})
+### NOTIFY_NEW_FLIGHT
+✈️ Ýazylmaňyz boýunça bilet tapyldy
+
+{origin} ➜ {destination}
+{date}
+
+💰 {price} {currency}
+
+// RU: 📉 Цена снизилась
+// RU:
+// RU: {origin} ➜ {destination}
+// RU: {date}
+// RU:
+// RU: Было: {old_price} {currency}
+// RU: Стало: {new_price} {currency}
+// (сохранить: {currency}, {date}, {destination}, {new_price}, {old_price}, {origin})
+### NOTIFY_PRICE_DROP
+📉 Baha arzanlady
+
+{origin} ➜ {destination}
+{date}
+
+Öň: {old_price} {currency}
+Indi: {new_price} {currency}
+
+// RU: 🔔 Билет снова появился
+// RU:
+// RU: {origin} ➜ {destination}
+// RU: {date}
+// RU:
+// RU: 💰 {price} {currency}
+// (сохранить: {currency}, {date}, {destination}, {origin}, {price})
+### NOTIFY_FLIGHT_BACK
+🔔 Bilet ýene peýda boldy
+
+{origin} ➜ {destination}
+{date}
+
+💰 {price} {currency}
+
+
+// --- Sazlamalar ---
+
+// RU: ⚙️ Настройки
+// RU:
+// RU: Здесь можно сменить язык и валюту, а также включить или выключить уведомления.
+### SETTINGS_MENU
+⚙️ Sazlamalar
+
+Bu ýerde dili we walýutany üýtgedip, habarlary açyp ýa-da ýapyp bilersiňiz.
+
+// RU: 🌐 Язык
+### BTN_LANGUAGE
+🌐 Dil
+
+// RU: 💱 Валюта [{currency}]
+// (сохранить: {currency})
+### BTN_CURRENCY
+💱 Walýuta [{currency}]
+
+// RU: 🌐 Выберите язык:
+### CHOOSE_LANGUAGE
+🌐 Dili saýlaň:
+
+// RU: 💱 В какой валюте показывать цены?
+### CHOOSE_CURRENCY
+💱 Bahalary haýsy walýutada görkezeli?
+
+// RU: Язык изменён
+### LANGUAGE_UPDATED
+Dil üýtgedildi
+
+// RU: Валюта изменена
+### CURRENCY_UPDATED
+Walýuta üýtgedildi
+
+// RU: 🔔 Уведомления: {status}
+// (сохранить: {status})
+### NOTIFICATIONS_STATUS
+🔔 Habarlar: {status}
+
+// RU: включены
+### NOTIFICATIONS_ENABLED
+açyk
+
+// RU: выключены
+### NOTIFICATIONS_DISABLED
+ýapyk
+
+
+// --- Kömek / FAQ ---
+
+// Her sorag üçin iki açar: FAQ_<TEMA>_BTN (düwme) we FAQ_<TEMA> (jogap).
+// RU: ❓ Помощь
+// RU:
+// RU: Выберите вопрос — отвечу коротко.
+### HELP_MENU
+❓ Kömek
+
+Soragy saýlaň — gysgaça jogap bererin.
+
+// RU: ❓ Помощь
+// RU:
+// RU: Выберите вопрос — отвечу коротко. Не нашли ответ? Напишите в поддержку.
+### HELP_MENU_WITH_SUPPORT
+❓ Kömek
+
+Soragy saýlaň — gysgaça jogap bererin. Jogap tapmadyňyzmy? Goldaw hyzmatyna ýazyň.
+
+// RU: 💬 Написать в поддержку
+### BTN_SUPPORT
+💬 Goldaw hyzmatyna ýaz
+
+// RU: ⬅️ К вопросам
+### BTN_HELP_BACK
+⬅️ Soraglara
+
+// RU: ℹ️ Что такое Petekli?
+### FAQ_ABOUT_BTN
+ℹ️ Petekli näme?
+
+// RU: ℹ️ Что такое Petekli
+// RU:
+// RU: Petekli ищет авиабилеты в Туркменистан и из него: между городами страны, а также в Москву, Стамбул, Дубай, Ташкент и другие города.
+// RU:
+// RU: Выберите маршрут и даты — покажу варианты от самых дешёвых и, если нужно, буду следить за ценой.
+// RU:
+// RU: Сами билеты Petekli не продаёт: купить их можно на сайте партнёра.
+### FAQ_ABOUT
+ℹ️ Petekli näme
+
+Petekli Türkmenistana we Türkmenistandan awiabiletleri gözleýär: ýurduň şäherleriniň arasynda, şeýle hem Moskwa, Stambul, Dubaý, Daşkent we beýleki şäherlere.
+
+Ugry we senäni saýlaň — iň arzan wariantlardan başlap görkezerin, gerek bolsa bahaga syn ederin.
+
+Biletleri Petekliniň özi satmaýar: olary hyzmatdaşyň saýtynda satyn alyp bilersiňiz.
+
+// RU: 💰 Почему цена на сайте другая?
+### FAQ_PRICE_BTN
+💰 Baha näme üçin saýtda başgaça?
+
+// RU: 💰 Почему цена на сайте может отличаться
+// RU:
+// RU: Я показываю цены, которые недавно находили в поиске пользователи сервиса-партнёра. Билеты быстро дорожают и заканчиваются, поэтому актуальную цену и наличие мест видно только на странице покупки.
+// RU:
+// RU: Если там дороже, пролистайте другие варианты кнопками ◀️ ▶️ или включите слежение — напишу, когда цена снизится.
+### FAQ_PRICE
+💰 Baha saýtda näme üçin tapawutly bolup biler
+
+Hyzmatdaş hyzmatynyň ulanyjylarynyň ýaňy-ýakynda gözlegde tapan bahalaryny görkezýärin. Biletler çalt gymmatlaýar we gutarýar, şonuň üçin aktual bahany we boş ýerleriň bardygyny diňe satyn almak sahypasynda görmek bolýar.
+
+Eger ol ýerde gymmat bolsa, ◀️ ▶️ düwmeleri bilen beýleki wariantlara geçiň ýa-da syn etmegi açyň — baha arzanlanda habar bererin.
+
+// RU: 🔔 Как работает слежение?
+### FAQ_TRACKING_BTN
+🔔 Syn etmek nähili işleýär?
+
+// RU: 🔔 Как работает слежение за ценой
+// RU:
+// RU: Нажмите «🔔 Следить за ценой» под билетом — подписка появится в «🔔 Мои подписки». Я регулярно проверяю цены и пишу, когда находится подходящий билет, цена заметно снижается или пропавший билет появляется снова.
+// RU:
+// RU: Максимальную цену и «только прямые» можно поменять в подписке через «✏️ Изменить».
+// RU:
+// RU: После даты вылета (для гибких дат — после последнего дня периода) подписка завершается сама и пропадает из списка. Уведомления можно выключить в «⚙️ Настройках».
+### FAQ_TRACKING
+🔔 Bahaga syn etmek nähili işleýär
+
+Biletiň aşagyndaky «🔔 Baha syn et» düwmesine basyň — ýazylma «🔔 Ýazylmalarym» bölüminde peýda bolar. Men bahalary yzygiderli barlaýaryn we laýyk bilet tapylanda, baha duýarlykly arzanlanda ýa-da ýitip giden bilet gaýtadan peýda bolanda ýazýaryn.
+
+Iň ýokary bahany we «diňe göni» şerti ýazylmada «✏️ Üýtget» arkaly üýtgedip bilersiňiz.
+
+Uçuş senesinden soň (çeýe seneler üçin — döwrüň soňky gününden soň) ýazylma özi tamamlanýar we sanawdan ýitýär. Habarlary «⚙️ Sazlamalar» bölüminde ýapyp bilersiňiz.
+
+// RU: 🎫 Как купить билет?
+### FAQ_BUYING_BTN
+🎫 Bileti nädip satyn almaly?
+
+// RU: 🎫 Как купить билет
+// RU:
+// RU: Под билетом нажмите «🎫 Купить билет» — откроется страница партнёра с этим рейсом. Выбор мест, данные пассажиров и оплата проходят там, а не в боте.
+### FAQ_BUYING
+🎫 Bileti nädip satyn almaly
+
+Biletiň aşagynda «🎫 Bilet satyn al» düwmesine basyň — şu uçuşly hyzmatdaş sahypasy açylar. Ýer saýlamak, ýolagçy maglumatlary we töleg şol ýerde geçýär, botda däl.
+
+// RU: 🔄 Что такое гибкие даты?
+### FAQ_FLEXIBLE_BTN
+🔄 Çeýe seneler näme?
+
+// RU: 🔄 Гибкие даты
+// RU:
+// RU: Если день вылета ещё не решён, выберите «🔄 Гибкие даты» и напишите период, например {example_range}. Я посмотрю цены на разные дни внутри периода и покажу лучшие варианты.
+// RU:
+// RU: Если период длинный, проверяю не каждый день. Слежение тоже работает по всему периоду.
+// (сохранить: {example_range})
+### FAQ_FLEXIBLE
+🔄 Çeýe seneler
+
+Uçuş güni entek kesgitlenmedik bolsa, «🔄 Çeýe seneler» saýlap, döwri ýazyň, meselem {example_range}. Döwrüň içindäki dürli günleriň bahalaryna seredip, iň gowy wariantlary görkezerin.
+
+Döwür uzyn bolsa, her günü barlamaýaryn. Syn etmek hem döwrüň hemmesi boýunça işleýär.
+
+
+// --- Umumy ---
+
+// RU: Поиск отменён.
+### SEARCH_CANCELLED
+Gözleg ýatyryldy.
+
+// RU: Результаты устарели. Запустите поиск заново.
+### RESULTS_EXPIRED
+Gözleg netijeleri köneldi. Gözlegi täzeden başlaň.
+
+// RU: ⚠️ Что-то пошло не так — это не ваша вина. Нажмите /start, чтобы вернуться в меню. Если ошибка повторяется, загляните в /help.
+### GENERIC_ERROR
+⚠️ Bir zat ýalňyş boldy — bu siziň ýalňyşyňyz däl. Menýuna dolanmak üçin /start basyň. Ýalňyşlyk gaýtalansa, /help-e serediň.
+
+
+// --- Birinji başlangyçda dil saýlamak (iki dilde birden görkezilýär) ---
+
+// RU: Выберите язык / Dil saýlaň:
+### CHOOSE_LANGUAGE_FIRST
+Выберите язык / Dil saýlaň:
+
+
+// --- Aýlaryň atlary (kartoçkalar üçin: «21 sentýabr») ---
+
+### MONTH_NAMES
+1: ýanwar
+2: fewral
+3: mart
+4: aprel
+5: maý
+6: iýun
+7: iýul
+8: awgust
+9: sentýabr
+10: oktýabr
+11: noýabr
+12: dekabr
+
+
+// --- Ýazylma kartoçkasy we beýlekiler ---
+
+// RU: Авиакомпания уточняется
+### AIRLINE_UNKNOWN
+Awiakompaniýa anyklanýar
+
+// RU: гибкие даты
+### SUB_FLEXIBLE_DATES
+çeýe seneler
+
+// RU: Сейчас от {price} {currency}
+// (сохранить: {currency}, {price})
+### SUB_PRICE_FROM
+Häzir {price} {currency}-dan
+
+// RU: Пока нет подходящих билетов
+### SUB_PRICE_NOT_FOUND
+Häzirlikçe laýyk bilet ýok
+
+// RU: Бюджет: до {price} {currency}
+// (сохранить: {currency}, {price})
+### SUB_BUDGET_UP_TO
+Býudjet: {price} {currency} çenli
+
+// RU: Бюджет: не ограничен
+### SUB_BUDGET_UNLIMITED
+Býudjet: çäklendirilmedik
+
+// RU: Только прямые рейсы
+### SUB_DIRECT_ONLY
+Diňe göni uçuşlar
+
+// RU: Прямые и с пересадкой
+### SUB_DIRECT_AND_TRANSFERS
+Göni we geçişli uçuşlar
+
+// RU: 🟢 Слежение включено
+### SUB_STATUS_ACTIVE
+🟢 Syn etmek açyk

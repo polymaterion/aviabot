@@ -14,6 +14,7 @@ from app.bot.handlers import (
     admin,
     broadcast,
     errors,
+    help as help_handlers,
     membership,
     search,
     settings as settings_handlers,
@@ -50,6 +51,9 @@ def build_dispatcher(storage: BaseStorage, services: Services, alerter: AdminAle
     dp.include_router(broadcast.router)
     dp.include_router(membership.router)
     dp.include_router(start.router)
+    # help - до search: иначе «/help» в середине диалога поиска перехватил бы
+    # обработчик текстового ввода.
+    dp.include_router(help_handlers.router)
     dp.include_router(search.router)
     dp.include_router(subscriptions.router)
     dp.include_router(settings_handlers.router)
@@ -72,6 +76,8 @@ async def main() -> None:
     alerter = AdminAlerter(
         bot, settings.admin_telegram_ids, cooldown_seconds=settings.alert_cooldown_seconds
     )
+    if settings.support_url and not settings.support_link:
+        logger.warning("support_url_invalid", extra={"value": settings.support_url})
     dp = build_dispatcher(storage, services, alerter)
 
     health = MonitoringHealth(alerter, failure_threshold=settings.monitoring_failure_threshold)

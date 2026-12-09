@@ -7,6 +7,7 @@ from app.providers.base import FlightResult
 from app.services.airline_service import AirlineService
 from app.services.airport_service import AirportService
 from app.services.city_service import CityService
+from app.services.formatting import format_price
 
 def _format_day_month(dt: datetime) -> str:
     return f"{dt.day} {t.MONTH_NAMES[dt.month]}"
@@ -79,7 +80,7 @@ def render_flight_card(
         lines.append(t.FLIGHT_CARD_HAS_TRANSFERS)
 
     lines.append("")
-    lines.append(t.FLIGHT_CARD_PRICE.format(price=f"{flight.price:.0f}", currency=flight.currency))
+    lines.append(t.FLIGHT_CARD_PRICE.format(price=format_price(flight.price), currency=flight.currency))
 
     return "\n".join(lines)
 
@@ -105,7 +106,6 @@ def render_subscription_card(subscription, city_service: CityService) -> str:
 
     status_label = {
         "active": t.SUB_STATUS_ACTIVE,
-        "paused": t.SUB_STATUS_PAUSED,
     }.get(subscription.status.value if hasattr(subscription.status, "value") else subscription.status, "")
 
     # Цена показывается, только пока билет доступен: после исчезновения
@@ -113,13 +113,13 @@ def render_subscription_card(subscription, city_service: CityService) -> str:
     # «снова доступен»), но как текущую её показывать нельзя.
     price = subscription.last_known_price if subscription.last_seen_available else None
     price_line = (
-        t.SUB_PRICE_FROM.format(price=f"{price:.0f}", currency=subscription.currency)
+        t.SUB_PRICE_FROM.format(price=format_price(price), currency=subscription.currency)
         if price is not None
         else t.SUB_PRICE_NOT_FOUND
     )
 
     max_price_line = (
-        t.SUB_BUDGET_UP_TO.format(price=f"{subscription.max_price:.0f}", currency=subscription.currency)
+        t.SUB_BUDGET_UP_TO.format(price=format_price(subscription.max_price), currency=subscription.currency)
         if subscription.max_price is not None
         else t.SUB_BUDGET_UNLIMITED
     )

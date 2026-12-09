@@ -24,10 +24,5 @@ class SearchState(StatesGroup):
     viewing_results = State()
 
 
-class SettingsState(StatesGroup):
-    waiting_language = State()
-    waiting_currency = State()
-
-
 class EditSubscriptionState(StatesGroup):
     waiting_new_max_price = State()

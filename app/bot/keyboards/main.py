@@ -6,6 +6,7 @@ from app.i18n import t
 CB_MAIN_FIND_TICKET = "main_find_ticket"
 CB_MAIN_MY_SUBSCRIPTIONS = "main_my_subscriptions"
 CB_MAIN_SETTINGS = "main_settings"
+CB_MAIN_HELP = "main_help"
 CB_BACK_TO_MAIN_MENU = "back_to_main_menu"
 
 
@@ -16,7 +17,8 @@ def main_menu_keyboard() -> InlineKeyboardMarkup:
     builder.button(text=t.BTN_FIND_TICKET, callback_data=CB_MAIN_FIND_TICKET)
     builder.button(text=t.BTN_MY_SUBSCRIPTIONS, callback_data=CB_MAIN_MY_SUBSCRIPTIONS)
     builder.button(text=t.BTN_SETTINGS, callback_data=CB_MAIN_SETTINGS)
-    builder.adjust(1, 2)
+    builder.button(text=t.BTN_HELP, callback_data=CB_MAIN_HELP)
+    builder.adjust(1, 2, 1)
     return builder.as_markup()
 
 

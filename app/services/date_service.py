@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, timedelta
 
 
 class DateParseError(Exception):
@@ -26,37 +27,61 @@ def _strip(text: str) -> str:
     return text.strip()
 
 
-def parse_exact_date(raw: str, *, today: date | None = None) -> date:
-    """Парсит дату в формате ДД.ММ.ГГ (п.13, п.48 ТЗ)."""
-    today = today or date.today()
-    cleaned = _strip(raw)
+# День.месяц[.год]; разделитель - точка или косая черта; год - 2 или 4 цифры.
+_DATE_RE = re.compile(r"^(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}))?$")
+# Между датами периода - дефис, короткое или длинное тире, с пробелами или без.
+_RANGE_SEPARATOR = re.compile(r"\s*[-\u2013\u2014]\s*")
+
+
+def _build_date(day: int, month: int, year: int) -> date:
     try:
-        parsed = datetime.strptime(cleaned, "%d.%m.%y").date()
+        return date(year, month, day)
     except ValueError as exc:
         raise DateParseError(str(exc)) from exc
 
+
+def _parse_date(raw: str, *, today: date, not_before: date | None = None) -> date:
+    """Разбирает одну дату: 15.10.26, 15.10.2026, 15/10/26 или 15.10 (без года).
+
+    Без года берётся ближайшая дата не раньше not_before (по умолчанию - не
+    раньше сегодняшнего дня): «05.01» в декабре - это январь следующего года.
+    """
+    match = _DATE_RE.match(_strip(raw))
+    if match is None:
+        raise DateParseError(f"unrecognized date: {raw!r}")
+    day, month = int(match.group(1)), int(match.group(2))
+    year_raw = match.group(3)
+
+    if year_raw is not None:
+        year = int(year_raw) + (2000 if len(year_raw) == 2 else 0)
+        return _build_date(day, month, year)
+
+    floor = not_before or today
+    parsed = _build_date(day, month, floor.year)
+    if parsed < floor:
+        parsed = _build_date(day, month, floor.year + 1)
+    return parsed
+
+
+def parse_exact_date(raw: str, *, today: date | None = None) -> date:
+    """Парсит дату: ДД.ММ.ГГ, ДД.ММ.ГГГГ или ДД.ММ (п.13, п.48 ТЗ)."""
+    today = today or date.today()
+    parsed = _parse_date(raw, today=today)
     if parsed < today:
         raise DateInPastError(f"{parsed} is in the past")
-
     return parsed
 
 
 def parse_date_range(raw: str, *, today: date | None = None) -> DateRange:
-    """Парсит диапазон дат в формате ДД.ММ.ГГ-ДД.ММ.ГГ (п.14, п.48 ТЗ)."""
+    """Парсит период: ДД.ММ.ГГ-ДД.ММ.ГГ (п.14, п.48 ТЗ). Год можно не писать
+    (28.12-05.01), конец периода без года - не раньше его начала."""
     today = today or date.today()
-    cleaned = _strip(raw)
-
-    parts = cleaned.split("-")
+    parts = _RANGE_SEPARATOR.split(_strip(raw))
     if len(parts) != 2:
         raise DateParseError("expected format DD.MM.YY-DD.MM.YY")
 
-    start_raw, end_raw = _strip(parts[0]), _strip(parts[1])
-
-    try:
-        start = datetime.strptime(start_raw, "%d.%m.%y").date()
-        end = datetime.strptime(end_raw, "%d.%m.%y").date()
-    except ValueError as exc:
-        raise DateParseError(str(exc)) from exc
+    start = _parse_date(parts[0], today=today)
+    end = _parse_date(parts[1], today=today, not_before=start)
 
     if start < today:
         raise DateInPastError(f"{start} is in the past")
@@ -78,3 +103,20 @@ def validate_return_not_before_departure(
 
 def format_date_ru(value: date) -> str:
     return value.strftime("%d.%m.%y")
+
+
+def date_examples(today: date | None = None) -> dict[str, str]:
+    """Примеры дат для подсказок («Например: 19.12.26»). Считаются от сегодняшнего
+    дня, чтобы пример никогда не оказывался в прошлом: человек часто просто
+    переписывает пример, и получал бы ошибку «дата уже прошла»."""
+    today = today or date.today()
+
+    def day(offset: int) -> str:
+        return format_date_ru(today + timedelta(days=offset))
+
+    return {
+        "example_date": day(14),
+        "example_range": f"{day(14)}-{day(24)}",
+        "example_return": day(21),
+        "example_return_range": f"{day(21)}-{day(31)}",
+    }

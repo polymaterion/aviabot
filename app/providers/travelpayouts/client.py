@@ -99,21 +99,3 @@ class TravelpayoutsClient:
         if return_at:
             params["return_at"] = return_at.isoformat()
         return await self._request("/aviasales/v3/prices_for_dates", params)
-
-    async def search_calendar_prices(
-        self,
-        *,
-        origin: str,
-        destination: str,
-        month: date,
-        currency: str = "usd",
-    ) -> dict[str, Any]:
-        """Wraps GET /v2/prices/month-matrix (flexible-date / calendar search)."""
-        params: dict[str, Any] = {
-            "origin": origin,
-            "destination": destination,
-            "month": month.replace(day=1).isoformat(),
-            "currency": currency.lower(),
-            "token": self._token,
-        }
-        return await self._request("/v2/prices/month-matrix", params)

@@ -52,9 +52,6 @@ class AirportService:
             for item in raw
         }
 
-    def reload(self) -> None:
-        self._load()
-
     def get(self, iata: str) -> AirportEntry | None:
         return self._by_iata.get(iata.upper())
 

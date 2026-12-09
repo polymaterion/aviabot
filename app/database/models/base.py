@@ -25,8 +25,10 @@ class TimestampMixin:
 
 class SubscriptionStatus(str, enum.Enum):
     ACTIVE = "active"
-    PAUSED = "paused"
     DELETED = "deleted"
+    # Дата вылета прошла: подписка сама выводится из мониторинга и из списка
+    # «Мои подписки» (см. SubscriptionRepository.expire_past).
+    EXPIRED = "expired"
 
 
 class NotificationType(str, enum.Enum):
