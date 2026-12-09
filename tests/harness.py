@@ -168,12 +168,18 @@ async def open_env(
     bot = Bot("123456:TEST", session=fake)
     if app_dispatcher:
         # Настоящая сборка приложения (все роутеры, middleware, зависимости).
-        from app.main import build_dispatcher
-        from app.bot.handlers import admin, broadcast, errors, membership, search, start, subscriptions
-        from app.bot.handlers import settings as settings_handlers
+        import importlib
+        import pkgutil
 
-        for module in (errors, admin, broadcast, membership, start, search, subscriptions, settings_handlers):
-            module.router._parent_router = None
+        from app.bot import handlers as handlers_package
+        from app.main import build_dispatcher
+
+        # Модульные роутеры переиспользуются между тестами: отцепляем их все
+        # (список не ведём вручную - новый роутер подхватится сам).
+        for info in pkgutil.iter_modules(handlers_package.__path__):
+            module = importlib.import_module(f"{handlers_package.__name__}.{info.name}")
+            if hasattr(module, "router"):
+                module.router._parent_router = None
         dp = build_dispatcher(MemoryStorage(), workflow_data["services"], workflow_data["alerter"])
     else:
         dp = Dispatcher(storage=MemoryStorage(), **workflow_data)

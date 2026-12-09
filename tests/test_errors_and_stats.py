@@ -121,7 +121,7 @@ async def stats_env(monkeypatch):
                  search("IST", "ASB", hours=5), search("LED", "ASB", days=5),
                  search("MOW", "IST", days=9)]  # старше недели: ни в окнах, ни в топе
             )
-            for status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE, SubscriptionStatus.PAUSED,
+            for status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.ACTIVE, SubscriptionStatus.EXPIRED,
                            SubscriptionStatus.DELETED):
                 s.add(Subscription(user_id=u, origin="MOW", destination="ASB", departure_date=date(2027, 1, 1),
                                    search_key="k", status=status))

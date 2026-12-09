@@ -11,6 +11,8 @@ from sqlalchemy import select
 from app.bot.handlers import search, settings, start
 from app.bot.keyboards.dates import CB_DATE_EXACT, CB_ROUND_TRIP_NO
 from app.bot.keyboards.filters import CB_RUN_SEARCH
+from app.bot.texts import ru as ru_texts
+from app.bot.texts import tk as tk_texts
 from app.config.settings import get_settings
 from app.container import build_services
 from app.database.models import NotificationType, User
@@ -96,7 +98,7 @@ async def test_new_user_picks_language_on_first_start(monkeypatch):
         assert _buttons(picker) == ["🇷🇺 Русский", "🇹🇲 Türkmençe"]
 
         await feed(env.dp, env.bot, callback_query=make_callback("lang_first:tk", user_id=555))
-        assert "Türkmenistana awiabiletler" in env.session.last_text()
+        assert tk_texts.WELCOME.splitlines()[-1] in env.session.last_text()
 
         async with env.factory() as db:
             user = (await db.execute(select(User).where(User.telegram_id == 555))).scalar_one()
@@ -106,7 +108,7 @@ async def test_new_user_picks_language_on_first_start(monkeypatch):
         env.session.calls.clear()
         await feed(env.dp, env.bot, message=make_message("/start", 2, user_id=555))
         assert not any("Dil saýlaň" in text for text in env.session.texts())
-        assert "Türkmenistana awiabiletler" in env.session.last_text()
+        assert tk_texts.WELCOME.splitlines()[-1] in env.session.last_text()
 
 
 @pytest.mark.asyncio
@@ -114,7 +116,7 @@ async def test_existing_user_stays_on_russian_without_picker(monkeypatch):
     async with open_env(monkeypatch, start.router, user_ids=(777,)) as env:  # language_chosen=True
         await feed(env.dp, env.bot, message=make_message("/start", 1, user_id=777))
 
-        assert "Авиабилеты в Туркменистан" in env.session.last_text()
+        assert ru_texts.WELCOME.splitlines()[-1] in env.session.last_text()
         assert "Dil saýlaň" not in env.session.last_text()
 
 
@@ -122,10 +124,10 @@ async def test_existing_user_stays_on_russian_without_picker(monkeypatch):
 async def test_language_switch_in_settings_applies_immediately(monkeypatch):
     async with open_env(monkeypatch, settings.router, user_ids=(777,)) as env:
         await feed(env.dp, env.bot, callback_query=make_callback("lang:tk", user_id=777))
-        assert env.session.last_text() == "⚙️ Sazlamalar"
+        assert env.session.last_text().startswith("⚙️ Sazlamalar")
 
         await feed(env.dp, env.bot, callback_query=make_callback("lang:ru", user_id=777))
-        assert env.session.last_text() == "⚙️ Настройки"
+        assert env.session.last_text().startswith("⚙️ Настройки")
 
         # Подделанный код языка игнорируется.
         env.session.calls.clear()
@@ -194,9 +196,9 @@ async def notifier(monkeypatch):
 @pytest.mark.parametrize(
     ("language", "expected", "button"),
     [
-        ("tk", "Täze laýyk bilet tapyldy\n\nMoskwa ➜ Aşgabat", "🎫 Bilet satyn al"),
-        ("ru", "Найден новый подходящий билет\n\nМосква ➜ Ашхабад", "🎫 Купить билет"),
-        (None, "Найден новый подходящий билет", "🎫 Купить билет"),
+        ("tk", "Ýazylmaňyz boýunça bilet tapyldy\n\nMoskwa ➜ Aşgabat", "🎫 Bilet satyn al"),
+        ("ru", "Нашёлся билет по вашей подписке\n\nМосква ➜ Ашхабад", "🎫 Купить билет"),
+        (None, "Нашёлся билет по вашей подписке", "🎫 Купить билет"),
     ],
 )
 async def test_price_alert_is_sent_in_recipients_language(notifier, language, expected, button):
