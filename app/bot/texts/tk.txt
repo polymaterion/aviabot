@@ -130,7 +130,7 @@ Haýsy şäheri göz öňünde tutýandygyňyzy aýdyň:
 
 // RU: 🔄 Гибкие даты
 ### BTN_FLEXIBLE_DATES
-🔄 Birnäçe seneler
+🔄 Çeýe seneler
 
 // RU: 📅 Дата вылета
 // RU:
@@ -544,7 +544,7 @@ Sizi gyzyklandyrýan soragy saýlaň. Jogaby tapmadyňyzmy? Goldaw gullugyna ýa
 
 // RU: 💬 Написать в поддержку
 ### BTN_SUPPORT
-💬 Goldaw hyzmatyna ýaz
+💬 Goldaw
 
 // RU: ⬅️ К вопросам
 ### BTN_HELP_BACK
@@ -710,4 +710,5 @@ Göni we geçişli uçuşlar
 
 // RU: 🟢 Слежение включено
 ### SUB_STATUS_ACTIVE
-🟢 Syn etmek açyk
+🟢 Baha yzarlamak işleyär
+
