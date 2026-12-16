@@ -23,11 +23,11 @@
 // RU:
 // RU: С чего начнём?
 ### WELCOME
-✈️ Petekli — Türkmenistana we Türkmenistandan awiabiletler
+@PetekliBot amatly awiapetekleriň aňsat gözlegi
 
-Amatly petekleri tapyp, bahasyna gözegçilik edýärin, laýyk petek peýda bolanda habar bererin.
+Amatly reýsleri tapýaryn we bahalary yzarlaýaryn, laýyk gelýän petek tapylanda habar bererin.
 
-Nämeden başlarys?
+Nämeden başlalyň?
 
 // RU: ✈️ Petekli
 // RU:
@@ -35,9 +35,9 @@ Nämeden başlarys?
 // RU:
 // RU: Что делаем?
 ### MAIN_MENU
-✈️ Petekli
+@PetekliBot
 
-Petek gözläň ýa-da bahasyna syn ediň, baha arzanlanda habar bererin.
+Amatly petekleri gözläň, men bolsa bahasy düşende habar bererin.
 
 Näme ederis?
 
@@ -122,7 +122,7 @@ Haýsy şäheri göz öňünde tutýandygyňyzy aýdyň:
 ### ASK_DATE_TYPE
 📅 Haçan uçýarsyňyz?
 
-Takyk senäni ýa-da döwri saýlaň, iň gowy günleri saýlap bererin.
+"Çeýe seneler" diýmek, meselem, 14-nji martdan 27-nji marta çenli bolan döwri aňladýar.
 
 // RU: 📅 Точная дата
 ### BTN_EXACT_DATE
@@ -227,7 +227,7 @@ Meselem: {example_range}
 
 // RU: 🔄 Нужен обратный билет?
 ### ASK_ROUND_TRIP
-🔄 Yzyna gaýdyş bileti gerekmi?
+🔄 Yzyna gaýdyş petegi gerekmi?
 
 // RU: Да, туда и обратно
 ### BTN_ROUND_TRIP_YES
@@ -290,7 +290,7 @@ Bahalar «⚙️ Sazlamalar» bölümindäki walýutada hasaplanýar.
 // RU: Дата: {date}
 // (сохранить: {date}, {destination}, {origin})
 ### SEARCHING
-🔎 Biletleri gözleýärin...
+🔎 Petekleri gözleýärin...
 
 Nireden: {origin}
 Nirä: {destination}
@@ -300,7 +300,7 @@ Sene: {date}
 // RU:
 // RU: Попробуйте повторить поиск через пару минут.
 ### SEARCH_API_ERROR
-⚠️ Biletleri ýükläp bolmady, baha hyzmaty jogap bermedi.
+⚠️ Petekleri ýükläp bolmady, baha hyzmaty jogap bermedi.
 
 Gözlegi bir-iki minutdan gaýtalap görüň.
 
@@ -308,9 +308,9 @@ Gözlegi bir-iki minutdan gaýtalap görüň.
 // RU:
 // RU: Можно изменить условия поиска или включить слежение — напишу, когда билеты появятся.
 ### NO_RESULTS
-😔 Laýyk bilet tapylmady.
+😔 Laýyk petek tapylmady.
 
-Gözleg şertlerini üýtgedip ýa-da syn etmegi açyp bilersiňiz, biletler peýda bolanda habar bererin.
+Gözleg şertlerini üýtgedip ýa-da syn etmegi açyp bilersiňiz, petekler peýda bolanda habar bererin.
 
 // RU: 🔄 Изменить даты
 ### BTN_CHANGE_DATES
@@ -335,11 +335,11 @@ Gözleg şertlerini üýtgedip ýa-da syn etmegi açyp bilersiňiz, biletler pe�
 // RU: Включите слежение — напишу, когда появится билет дешевле.
 // (сохранить: {cheapest_price}, {currency})
 ### OVER_BUDGET_RESULTS
-💰 Býudjetiňize laýyk bilet häzir ýok.
+💰 Býudjetiňize laýyk petek häzir ýok.
 
 Iň arzan wariant: {cheapest_price} {currency}
 
-Syn etmegi açyň, has arzan bilet peýda bolanda habar bererin.
+Syn etmegi açyň, has arzan petek peýda bolanda habar bererin.
 
 // --- Bilet kartoçkasy ---
 
@@ -351,7 +351,7 @@ uçuş {date} sagat {time}
 // RU: прилёт в {time}
 // (сохранить: {time})
 ### FLIGHT_CARD_ARRIVAL
-inişi sagat {time}
+gonuş sagat {time}
 
 // RU: 🔁 С пересадкой
 ### FLIGHT_CARD_HAS_TRANSFERS
@@ -364,18 +364,18 @@ inişi sagat {time}
 
 // RU: 🎫 Купить билет
 ### BTN_BUY_TICKET
-🎫 Bilet satyn al
+🎫 Petek satyn al
 
 // RU: 🔔 Следить за ценой
 ### BTN_TRACK_PRICE
-🔔 Baha syn et
+🔔 Bahany yzarlamak
 
 
 // --- Ýazylmalar ---
 
 // RU: 🔔 Готово! Слежу за ценой и напишу, когда появится подходящий билет.
 ### SUBSCRIPTION_TRACKING_STARTED
-🔔 Taýýar! Bahaga syn edýärin we laýyk bilet peýda bolanda habar bererin.
+🔔 Taýýar! Bahaga syn edýärin we laýyk petek peýda bolanda habar bererin.
 
 // RU: ⚠️ Не получилось создать подписку. Попробуйте ещё раз чуть позже.
 ### SUBSCRIPTION_CREATION_FAILED
@@ -383,15 +383,15 @@ inişi sagat {time}
 
 // RU: Этот билет не найден. Запустите поиск заново.
 ### FLIGHT_NOT_FOUND
-Bu bilet tapylmady. Gözlegi täzeden başlaň.
+Bu petek tapylmady. Gözlegi täzeden başlaň.
 
 // RU: 🔔 Подписок пока нет
 // RU:
 // RU: Найдите билет через «🔎 Найти билет» и нажмите «🔔 Следить за ценой» — я буду присылать уведомления, когда цена снизится или появится подходящий вариант.
 ### MY_SUBSCRIPTIONS_EMPTY
-🔔 Entek ýazylma ýok
+🔔 Heniz ýazylma ýok
 
-«🔎 Bilet tapmak» arkaly bilet tapyp, «🔔 Baha syn et» düwmesine basyň — baha arzanlanda ýa-da laýyk wariant peýda bolanda size habar ibererin.
+Ýazylma döredeniňizde, olar şu ýerde peýda bolar
 
 // RU: ✏️ Изменить
 ### BTN_EDIT
@@ -436,7 +436,7 @@ Bu ýazylma eýýäm pozulan ýa-da tamamlanan.
 // RU: 💰 {price} {currency}
 // (сохранить: {currency}, {date}, {destination}, {origin}, {price})
 ### NOTIFY_NEW_FLIGHT
-✈️ Ýazylmaňyz boýunça bilet tapyldy
+✈️ Ýazylmaňyz boýunça petek tapyldy
 
 {origin} ➜ {destination}
 {date}
@@ -468,7 +468,7 @@ Indi: {new_price} {currency}
 // RU: 💰 {price} {currency}
 // (сохранить: {currency}, {date}, {destination}, {origin}, {price})
 ### NOTIFY_FLIGHT_BACK
-🔔 Bilet ýene peýda boldy
+🔔 Petek ýene peýda boldy
 
 {origin} ➜ {destination}
 {date}
@@ -483,8 +483,6 @@ Indi: {new_price} {currency}
 // RU: Здесь можно сменить язык и валюту, а также включить или выключить уведомления.
 ### SETTINGS_MENU
 ⚙️ Sazlamalar
-
-Bu ýerde dili we walýutany üýtgedip, habarlary açyp ýa-da ýapyp bilersiňiz.
 
 // RU: 🌐 Язык
 ### BTN_LANGUAGE
@@ -514,7 +512,7 @@ Walýuta üýtgedildi
 // RU: 🔔 Уведомления: {status}
 // (сохранить: {status})
 ### NOTIFICATIONS_STATUS
-🔔 Habarlar: {status}
+🔔 Bildirişler: {status}
 
 // RU: включены
 ### NOTIFICATIONS_ENABLED
@@ -542,7 +540,7 @@ Soragy saýlaň — gysgaça jogap bererin.
 ### HELP_MENU_WITH_SUPPORT
 ❓ Kömek
 
-Soragy saýlaň — gysgaça jogap bererin. Jogap tapmadyňyzmy? Goldaw hyzmatyna ýazyň.
+Sizi gyzyklandyrýan soragy saýlaň. Jogaby tapmadyňyzmy? Goldaw gullugyna ýazyň.
 
 // RU: 💬 Написать в поддержку
 ### BTN_SUPPORT
@@ -564,13 +562,13 @@ Soragy saýlaň — gysgaça jogap bererin. Jogap tapmadyňyzmy? Goldaw hyzmatyn
 // RU:
 // RU: Сами билеты Petekli не продаёт: купить их можно на сайте партнёра.
 ### FAQ_ABOUT
-ℹ️ Petekli näme
+ℹ️ Petekli näme?
 
-Petekli Türkmenistana we Türkmenistandan awiabiletleri gözleýär: ýurduň şäherleriniň arasynda, şeýle hem Moskwa, Stambul, Dubaý, Daşkent we beýleki şäherlere.
+@PetekliBot Türkmenistana we Türkmenistandan, ýurduň içindäki şäherleriň arasynda, şeýle hem Moskwa, Kazan, Stambul, Dubaý we beýleki şäherlere uçar peteklerini gözleýär.
 
-Ugry we senäni saýlaň — iň arzan wariantlardan başlap görkezerin, gerek bolsa bahaga syn ederin.
+Ugry we seneleri saýlaň, men bolsa iň amatly petekleri görkezerin we zerur bolsa, bahasyny yzarlap duraryn.
 
-Biletleri Petekliniň özi satmaýar: olary hyzmatdaşyň saýtynda satyn alyp bilersiňiz.
+@PetekliBot petekleriň özüni satmaýar. Olary hyzmatdaşyň saýtyndan satyn alyp bilersiňiz.
 
 // RU: 💰 Почему цена на сайте другая?
 ### FAQ_PRICE_BTN
@@ -582,11 +580,11 @@ Biletleri Petekliniň özi satmaýar: olary hyzmatdaşyň saýtynda satyn alyp b
 // RU:
 // RU: Если там дороже, пролистайте другие варианты кнопками ◀️ ▶️ или включите слежение — напишу, когда цена снизится.
 ### FAQ_PRICE
-💰 Baha saýtda näme üçin tapawutly bolup biler
+💰 Näme üçin saýtdaky baha üýtgeşik bolup biler
 
-Hyzmatdaş hyzmatynyň ulanyjylarynyň ýaňy-ýakynda gözlegde tapan bahalaryny görkezýärin. Biletler çalt gymmatlaýar we gutarýar, şonuň üçin aktual bahany we boş ýerleriň bardygyny diňe satyn almak sahypasynda görmek bolýar.
+Men hyzmatdaş platformanyň ulanyjylarynyň ýaňy-ýakynda gözlegde tapan bahalaryny görkezýärin. Petekler çalt gymmatlaýar we gutarýar, şonuň üçin hem häzirki bahany we ýerleriň barlygyny diňe satyn alyş sahypasynda görüp bolýar.
 
-Eger ol ýerde gymmat bolsa, ◀️ ▶️ düwmeleri bilen beýleki wariantlara geçiň ýa-da syn etmegi açyň — baha arzanlanda habar bererin.
+Eger ol ýerde gymmatrak bolsa, ◀️ ▶️ düwmeleri bilen beýleki görnüşleri gözden geçiriň ýa-da yzarlamany işlediň, bahasy arzanlanda habar bererin
 
 // RU: 🔔 Как работает слежение?
 ### FAQ_TRACKING_BTN
@@ -600,25 +598,25 @@ Eger ol ýerde gymmat bolsa, ◀️ ▶️ düwmeleri bilen beýleki wariantlara
 // RU:
 // RU: После даты вылета (для гибких дат — после последнего дня периода) подписка завершается сама и пропадает из списка. Уведомления можно выключить в «⚙️ Настройках».
 ### FAQ_TRACKING
-🔔 Bahaga syn etmek nähili işleýär
+🔔 Petegiň bahasyna gözegçilik etmek nähili işleýär?
 
-Biletiň aşagyndaky «🔔 Baha syn et» düwmesine basyň — ýazylma «🔔 Ýazylmalarym» bölüminde peýda bolar. Men bahalary yzygiderli barlaýaryn we laýyk bilet tapylanda, baha duýarlykly arzanlanda ýa-da ýitip giden bilet gaýtadan peýda bolanda ýazýaryn.
+Petegiň aşagyndaky "🔔 Bahany yzarlamak" düwmesini basyň we petek "🔔 Ýazylmalarym" bölüminde peýda bolýar. Men nyrhlary yzygiderli barlap durýaryn we laýyk petek tapylanda, nyrh ep-esli peselende ýa-da ýitip giden petek gaýtadan peýda bolanda ýazýaryn.
 
-Iň ýokary bahany we «diňe göni» şerti ýazylmada «✏️ Üýtget» arkaly üýtgedip bilersiňiz.
+Maksimal bahany "✏️ Üýtgetmek" arkaly özgerdip bilersiňiz.
 
-Uçuş senesinden soň (çeýe seneler üçin — döwrüň soňky gününden soň) ýazylma özi tamamlanýar we sanawdan ýitýär. Habarlary «⚙️ Sazlamalar» bölüminde ýapyp bilersiňiz.
+Uçuş senesinden soň (çeýe seneler üçin möhletiň ahyrky gününden soň) ýazylma öz-özünden tamamlanýar we sanawdan ýitip gidýär. Bu bildirişleri "⚙️ Sazlamalar" bölüminden öçürmek mümkin.
 
 // RU: 🎫 Как купить билет?
 ### FAQ_BUYING_BTN
-🎫 Bileti nädip satyn almaly?
+🎫 Petegi nädip satyn almaly?
 
 // RU: 🎫 Как купить билет
 // RU:
 // RU: Под билетом нажмите «🎫 Купить билет» — откроется страница партнёра с этим рейсом. Выбор мест, данные пассажиров и оплата проходят там, а не в боте.
 ### FAQ_BUYING
-🎫 Bileti nädip satyn almaly
+🎫 Petek nähili satyn alynýar?
 
-Biletiň aşagynda «🎫 Bilet satyn al» düwmesine basyň — şu uçuşly hyzmatdaş sahypasy açylar. Ýer saýlamak, ýolagçy maglumatlary we töleg şol ýerde geçýär, botda däl.
+Petegiň aşagynda "🎫 Petek satyn al" düwmesini basyň we şu reýs bilen hyzmatdaşyň sahypasy açylýar. Ýer saýlamak, ýolagçylaryň maglumatlary we töleg botda däl-de, şol ýerde geçýär.
 
 // RU: 🔄 Что такое гибкие даты?
 ### FAQ_FLEXIBLE_BTN
@@ -633,10 +631,7 @@ Biletiň aşagynda «🎫 Bilet satyn al» düwmesine basyň — şu uçuşly hy
 ### FAQ_FLEXIBLE
 🔄 Çeýe seneler
 
-Uçuş güni entek kesgitlenmedik bolsa, «🔄 Çeýe seneler» saýlap, döwri ýazyň, meselem {example_range}. Döwrüň içindäki dürli günleriň bahalaryna seredip, iň gowy wariantlary görkezerin.
-
-Döwür uzyn bolsa, her günü barlamaýaryn. Syn etmek hem döwrüň hemmesi boýunça işleýär.
-
+Eger uçuş güni entek çözülmedik bolsa, "🔄 Çeýe seneler"i saýlaň we möhleti ýazyň, meselem, 29.12.26-08.01.27. Men döwrüň içinde dürli günler üçin bahalara serederin we iň amatly petekleri görkezerin.
 
 // --- Umumy ---
 
@@ -694,7 +689,7 @@ Häzir {price} {currency}-dan
 
 // RU: Пока нет подходящих билетов
 ### SUB_PRICE_NOT_FOUND
-Häzirlikçe laýyk bilet ýok
+Häzirlikçe laýyk petek ýok
 
 // RU: Бюджет: до {price} {currency}
 // (сохранить: {currency}, {price})
